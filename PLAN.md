@@ -80,8 +80,8 @@ Rules:
 - [x] Make it safe to run twice: create what is missing, never delete anything
 - [x] Add a `--dry-run` option that prints changes without making them
 - [x] Run on the test server and check the result
-- [ ] Invite the bot to the main server, dry-run, then run
-- [ ] Set the AFK channel and timeout by hand in Server Settings
+- [x] Invite the bot to the main server, dry-run, then run
+- [x] Set the AFK channel and timeout by hand in Server Settings
 
 **Done when:** a second run on the main server reports no changes.
 
