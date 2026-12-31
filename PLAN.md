@@ -1,0 +1,249 @@
+# Discord Server Plan
+
+A private Discord server for 4 friends: gaming, programming and work.
+This file is the project reference. Keep it in the root of the GitHub repository and tick tasks as they are finished.
+
+## 1. Decisions
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Approach | Hybrid | Code builds the server and runs our own commands; ready-made bots deliver updates |
+| Servers | One main, one test | Mistakes in code never touch the main server |
+| Language | Python with `discord.py` | Clear, and easy for one person to maintain |
+| Database | SQLite | One file, no setup, enough for 4 people |
+| Code | Private GitHub repository | History and backup; friends can be added later |
+| Tools | VS Code with Claude Code | Edits, runs and tests the code on the owner's PC |
+| Hosting | Owner's PC | Free. Move to a hosted machine only if 24/7 is needed |
+| Roles | Owner, Crew, Gamers, Bots | No role per game, because the games vary |
+
+**What stops when the PC is off:** only our own bot. Discord hosts the server, and the ready-made bots run on their makers' machines.
+
+## 2. Server layout
+
+| Category | Channel | Type | Purpose |
+|---|---|---|---|
+| HOME | `general` | Text | Daily chat |
+| HOME | `clips` | Text | Clips and highlights |
+| HOME | `plans` | Text | When and what we play; `/play` is used here |
+| GAMING | `game-chat` | Text | Game talk, settings, builds |
+| GAMING | `game-updates` | Text, read-only | Patch notes from PatchGoblin |
+| GAMING | `free-games` | Text, read-only | Free game alerts from FreeStuff |
+| DEV AND WORK | `dev-chat` | Text | Code questions and tools |
+| DEV AND WORK | `projects` | Forum | One post per project |
+| DEV AND WORK | `tech-news` | Text, read-only | RSS feeds from MonitoRSS |
+| DEV AND WORK | `github` | Text, read-only | Repository activity by webhook |
+| DEV AND WORK | `work` | Text | Opportunities, files, ideas |
+| VOICE | `Gaming` | Voice | Playing |
+| VOICE | `Chill` | Voice | Talking |
+| VOICE | `Focus` | Voice | Working or coding together |
+| VOICE | `AFK` | Voice | Idle members are moved here |
+
+If Discord refuses to create the forum channel, enable Community in Server Settings and run the script again.
+
+## 3. Roles and permissions
+
+| Role | Who | Can do |
+|---|---|---|
+| Owner | Server owner | Everything (comes with ownership, not a role to create) |
+| Crew | All 4 friends | See all channels, chat, talk, share screen, add emojis, create events |
+| Gamers | Anyone who wants game calls | No extra permissions; exists to be mentioned |
+| Bots | Ready-made bots | See and post in their own channels only |
+
+Rules:
+
+- `@everyone` cannot see any channel. Access comes from the Crew role, so a leaked invite exposes nothing.
+- Crew cannot send messages in read-only channels.
+- Each ready-made bot needs View Channel, Send Messages and Embed Links in its channel.
+- No bot gets Administrator.
+- Our bot's role must sit above Crew and Gamers in the role list, or it cannot assign them.
+
+## 4. Phases
+
+### Phase 1: Preparation
+
+- [ ] Turn on two-factor authentication for the owner's Discord account
+- [ ] Create the main server and the test server
+- [ ] Turn on Developer Mode in Discord, then copy both server IDs
+- [ ] Create an application in the Discord Developer Portal and open its Bot page
+- [ ] Copy the bot token once and keep it only in `.env`
+- [ ] Invite the bot to the **test server** with the permissions in section 5
+- [x] Install Python, Git and VS Code with Claude Code
+- [ ] Create a private GitHub repository and clone it
+
+**Done when:** the bot appears (offline) in the test server and the repository opens in VS Code.
+
+### Phase 2: Build script
+
+- [ ] Create the project structure in section 6
+- [ ] Put the layout from section 2 in `config.py`
+- [ ] Write `setup_server.py` to create roles, categories, channels and permissions
+- [ ] Make it safe to run twice: create what is missing, never delete anything
+- [ ] Add a `--dry-run` option that prints changes without making them
+- [ ] Run on the test server and check the result
+- [ ] Invite the bot to the main server, dry-run, then run
+- [ ] Set the AFK channel and timeout by hand in Server Settings
+
+**Done when:** a second run on the main server reports no changes.
+
+### Phase 3: Ready-made bots
+
+- [ ] FreeStuff posting to `free-games`
+- [ ] PatchGoblin posting to `game-updates`; follow a few games first
+- [ ] MonitoRSS posting to `tech-news`; start with 2 or 3 feeds
+- [ ] GitHub webhook posting to `github` (steps below)
+- [ ] Mute the update channels so they do not send notifications
+
+Review the permissions on each invite page before accepting. PatchGoblin is a small, new bot: if it is unreliable, replace it or use game RSS feeds in MonitoRSS.
+
+GitHub webhook:
+
+1. In Discord, open the `github` channel settings, then Integrations, then Webhooks, and create one.
+2. Copy its URL and add `/github` to the end.
+3. In the GitHub repository, open Settings, then Webhooks, then Add webhook.
+4. Paste the URL, set the content type to `application/json`, and save.
+5. Push a commit and check that it appears.
+
+**Done when:** each update channel has received a real or test post. The server is usable from here, so friends can be invited now (do Phase 6 first).
+
+### Phase 4: Our own bot
+
+- [ ] Bot connects and replies to `/ping`
+- [ ] `/play`
+- [ ] `/random`
+- [ ] `/remind`
+- [ ] Test every command on the test server before the main one
+
+See section 7 for how each command should behave.
+
+**Done when:** all commands work on the main server and reminders survive a restart.
+
+### Phase 5: Finishing touches
+
+- [ ] Server icon and name
+- [ ] Custom emojis, stickers and soundboard sounds
+- [ ] A repeating event for game night
+- [ ] A short pinned message in `general` explaining the channels and commands
+
+### Phase 6: Checks and invites
+
+- [ ] Use View Server As Role to check what Crew and `@everyone` can see
+- [ ] Confirm that Crew cannot post in read-only channels
+- [ ] Create an invite limited to 3 uses with an expiry
+- [ ] Give each friend the Crew role, plus Gamers if they want it
+
+**Done when:** all 4 members can chat, talk and share their screens.
+
+### Phase 7: Improve
+
+- [ ] After two weeks, remove channels nobody uses
+- [ ] Ask the group which command they would really use next
+- [ ] Decide whether the bot needs 24/7 hosting
+
+Ideas for later: poll for tonight's game, shared game backlog, voice-time stats, project task list, game server status.
+
+## 5. Bot permissions
+
+Install with the scopes `bot` and `applications.commands`.
+
+| Permission | Needed for |
+|---|---|
+| Manage Channels | Creating categories and channels |
+| Manage Roles | Creating roles and setting channel permissions |
+| View Channels, Send Messages, Embed Links | Replying and posting |
+| Read Message History | Updating its own messages |
+| Mention Everyone | Mentioning the Gamers role from `/play` |
+| Connect, Speak, Stream | Setting these on voice channels |
+
+A bot can only grant permissions that it has itself. If the script gets a "Missing Permissions" error, compare the permission it is setting with this list.
+
+Slash commands do not need the Message Content intent, so leave it off.
+
+After Phase 2, Manage Channels and Manage Roles can be removed until the layout changes again.
+
+## 6. Project structure
+
+```text
+discord-server/
+├── PLAN.md
+├── README.md
+├── requirements.txt
+├── .env.example        # variable names only, committed
+├── .env                # real values, never committed
+├── .gitignore
+├── config.py           # roles, categories, channels
+├── setup_server.py     # builds the server
+├── bot.py              # starts the bot
+├── commands/
+│   ├── play.py
+│   ├── random_game.py
+│   └── remind.py
+└── data/
+    └── bot.db          # created on first run, never committed
+```
+
+`.env.example`:
+
+```text
+DISCORD_TOKEN=
+TEST_GUILD_ID=
+MAIN_GUILD_ID=
+```
+
+`.gitignore`:
+
+```text
+.env
+.venv/
+__pycache__/
+data/
+```
+
+`requirements.txt`:
+
+```text
+discord.py
+python-dotenv
+aiosqlite
+tzdata
+```
+
+## 7. Command behaviour
+
+### `/play game time`
+
+- Mentions Gamers and posts a message with the game and time.
+- Buttons: **In**, **Maybe**, **Out**. The message shows who chose what.
+- One answer per person; pressing another button changes it.
+- Buttons keep working after the bot restarts.
+
+### `/random`
+
+- Picks a game from a list saved in the database.
+- `/random add`, `/random remove`, `/random list` and `/random pick`.
+
+### `/remind when text`
+
+- Accepts durations such as `30m`, `2h` or `1d`, or a time such as `21:00`.
+- Times are in Asia/Bahrain.
+- Mentions the person in the same channel when due.
+- Saved in the database. Reminders missed while the bot was off are sent at the next start and marked late.
+
+## 8. Security rules
+
+1. The bot token is a password. Never put it in code, GitHub, Discord or an AI chat.
+2. If the token leaks, reset it in the Developer Portal immediately. Deleting the commit is not enough.
+3. Webhook URLs are secret too: anyone who has one can post in the channel.
+4. Check `git status` before the first commit and confirm that `.env` is not listed.
+5. Test on the test server first.
+
+## 9. Starting in Claude Code
+
+Open the repository folder in VS Code with this file in it, then send:
+
+```text
+Read PLAN.md. We are at Phase 1. Reply in Arabic and keep code and files in English.
+Guide me through the steps I must do by hand, one at a time.
+Then build Phase 2 for the test server only, starting with --dry-run.
+Never ask me for the bot token; I will put it in .env myself.
+Tick tasks in PLAN.md as we finish them.
+```
