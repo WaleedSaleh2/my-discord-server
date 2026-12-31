@@ -61,25 +61,25 @@ Rules:
 
 ### Phase 1: Preparation
 
-- [ ] Turn on two-factor authentication for the owner's Discord account
-- [ ] Create the main server and the test server
-- [ ] Turn on Developer Mode in Discord, then copy both server IDs
-- [ ] Create an application in the Discord Developer Portal and open its Bot page
-- [ ] Copy the bot token once and keep it only in `.env`
-- [ ] Invite the bot to the **test server** with the permissions in section 5
+- [x] Turn on two-factor authentication for the owner's Discord account
+- [x] Create the main server and the test server
+- [x] Turn on Developer Mode in Discord, then copy both server IDs
+- [x] Create an application in the Discord Developer Portal and open its Bot page
+- [x] Copy the bot token once and keep it only in `.env`
+- [x] Invite the bot to the **test server** with the permissions in section 5
 - [x] Install Python, Git and VS Code with Claude Code
-- [ ] Create a private GitHub repository and clone it
+- [x] Create a private GitHub repository and clone it
 
 **Done when:** the bot appears (offline) in the test server and the repository opens in VS Code.
 
 ### Phase 2: Build script
 
-- [ ] Create the project structure in section 6
-- [ ] Put the layout from section 2 in `config.py`
-- [ ] Write `setup_server.py` to create roles, categories, channels and permissions
-- [ ] Make it safe to run twice: create what is missing, never delete anything
-- [ ] Add a `--dry-run` option that prints changes without making them
-- [ ] Run on the test server and check the result
+- [x] Create the project structure in section 6
+- [x] Put the layout from section 2 in `config.py`
+- [x] Write `setup_server.py` to create roles, categories, channels and permissions
+- [x] Make it safe to run twice: create what is missing, never delete anything
+- [x] Add a `--dry-run` option that prints changes without making them
+- [x] Run on the test server and check the result
 - [ ] Invite the bot to the main server, dry-run, then run
 - [ ] Set the AFK channel and timeout by hand in Server Settings
 
@@ -153,6 +153,7 @@ Install with the scopes `bot` and `applications.commands`.
 | Read Message History | Updating its own messages |
 | Mention Everyone | Mentioning the Gamers role from `/play` |
 | Connect, Speak, Stream | Setting these on voice channels |
+| Create Expressions, Create Events | Giving these two to the Crew role |
 
 A bot can only grant permissions that it has itself. If the script gets a "Missing Permissions" error, compare the permission it is setting with this list.
 
