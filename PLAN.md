@@ -92,11 +92,11 @@ Rules:
 - [x] MonitoRSS posting to `tech-news`; start with 2 or 3 feeds
 - [x] MonitoRSS posting to `game-updates`: one general gaming news feed (PC Gamer), because each of us plays a different game (PatchGoblin dropped: too new and small)
 - [x] Add `ai-news` to `config.py`, run `setup_server.py` on the test server, then the main server
-- [ ] MonitoRSS posting to `ai-news`: one AI feed, replacing The Verge because the free plan allows only 3 feeds
+- [x] MonitoRSS posting to `ai-news`: TechCrunch AI feed, replacing The Verge because the free plan allows only 3 feeds
 - [ ] GitHub webhook posting to `github` (steps below)
 - [ ] Mute the update channels so they do not send notifications
 
-Review the permissions on each invite page before accepting, and give each ready-made bot the Bots role (channels are hidden from everyone else). We chose well-known bots only: PatchGoblin was dropped because it is new, run by one developer and in very few servers. Game news comes from RSS feeds in MonitoRSS instead (check a feed URL in the browser before adding it). The free MonitoRSS plan allows 3 feeds in total; we use Ars Technica, PC Gamer and one AI feed (The Verge was replaced). Steam has a news feed per game, but each of us plays a different game and Rocket League has no RSS feed, so per-game updates are a later idea for our own bot.
+Review the permissions on each invite page before accepting, and give each ready-made bot the Bots role (channels are hidden from everyone else). We chose well-known bots only: PatchGoblin was dropped because it is new, run by one developer and in very few servers. Game news comes from RSS feeds in MonitoRSS instead (check a feed URL in the browser before adding it). The free MonitoRSS plan allows 3 feeds in total; we use Ars Technica, PC Gamer and TechCrunch AI (The Verge was replaced). Steam has a news feed per game, but each of us plays a different game and Rocket League has no RSS feed, so per-game updates are a later idea for our own bot.
 
 GitHub webhook:
 
