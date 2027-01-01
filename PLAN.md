@@ -110,11 +110,27 @@ GitHub webhook:
 
 ### Phase 4: Our own bot
 
-- [ ] Bot connects and replies to `/ping`
-- [ ] `/play`
-- [ ] `/random`
-- [ ] `/remind`
-- [ ] Test every command on the test server before the main one
+The bot runs on the owner's PC for now (`python bot.py`). Commands stop when the PC is off. Each batch is built, tested on the test server, and only then run on the main server.
+
+Batch 1:
+
+- [x] Bot connects and replies to `/ping`
+- [x] `/play`
+- [x] `/random`
+- [x] `/remind`
+- [x] `/teams`
+- [x] `/poll`
+- [ ] Test every Batch 1 command on the test server, then the main one (test server done, including the restart test; main server not started)
+
+Batch 2 (after Batch 1 is tested):
+
+- [ ] `/backlog`
+- [ ] `/tasks`
+- [ ] `/focus`
+- [ ] `/note`
+- [ ] Test every Batch 2 command on the test server, then the main one
+
+Later, based on use: Steam library commands (`/steam link`, `/library`, `/common`; needs a free Steam Web API key in `.env` and each member's Steam game details set to public), `/news` with the latest headlines from our feeds, voice-time stats, a starboard for `clips`.
 
 See section 7 for how each command should behave.
 
@@ -177,10 +193,14 @@ discord-server/
 ├── config.py           # roles, categories, channels
 ├── setup_server.py     # builds the server
 ├── bot.py              # starts the bot
+├── db.py               # SQLite tables and connection
 ├── commands/
+│   ├── ping.py
 │   ├── play.py
 │   ├── random_game.py
-│   └── remind.py
+│   ├── remind.py
+│   ├── teams.py
+│   └── poll.py         # Batch 2 files are added here later
 └── data/
     └── bot.db          # created on first run, never committed
 ```
@@ -231,6 +251,18 @@ tzdata
 - Times are in Asia/Bahrain.
 - Mentions the person in the same channel when due.
 - Saved in the database. Reminders missed while the bot was off are sent at the next start and marked late.
+- Durations can be combined, for example `1h30m`. Times can be `21:00`, `9pm` or `9:30pm`.
+
+### `/teams`
+
+- Splits the people in your voice channel into 2 to 4 random teams.
+- Optional `names` (separated by commas) splits those names instead, for people who are not in voice.
+
+### `/poll question options`
+
+- Options are separated by commas, 2 to 5 of them. One button per option.
+- One vote per person; pressing another button changes it. Shows counts and percentages.
+- Buttons keep working after the bot restarts.
 
 ## 8. Security rules
 
