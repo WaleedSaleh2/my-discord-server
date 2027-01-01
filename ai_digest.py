@@ -38,16 +38,16 @@ TOP = 5  # stories in the summary
 MODEL = "sonnet"
 # Makes Discord lay a line out right to left even when it starts with English.
 RLM = "\u200f"
-# The kind of each story: its icon and Arabic label.
+# The kind of each story: its icon, Arabic label and card colour.
 KINDS = {
-    "models": ("🧠", "نماذج"),
-    "tools": ("🛠️", "أدوات وبرمجة"),
-    "gaming": ("🎮", "ألعاب"),
-    "hardware": ("🖥️", "عتاد"),
-    "security": ("🔐", "أمن وحماية"),
-    "business": ("💼", "شركات"),
-    "policy": ("⚖️", "قوانين"),
-    "other": ("📌", "متفرقات"),
+    "models": ("\U0001F9E0", "نماذج", 0x8B5CF6),
+    "tools": ("\U0001F6E0\ufe0f", "أدوات وبرمجة", 0x22C55E),
+    "gaming": ("\U0001F3AE", "ألعاب", 0xEC4899),
+    "hardware": ("\U0001F5A5\ufe0f", "عتاد", 0x06B6D4),
+    "security": ("\U0001F510", "أمن وحماية", 0xEF4444),
+    "business": ("\U0001F4BC", "شركات", 0xF59E0B),
+    "policy": ("\u2696\ufe0f", "قوانين", 0x94A3B8),
+    "other": ("\U0001F4CC", "متفرقات", 0x64748B),
 }
 
 SYSTEM_PROMPT = (
@@ -156,31 +156,37 @@ def summarise(items):
     return overview, picked
 
 
-def build_embed(overview, picked):
+def build_embeds(overview, picked):
+    """A header card, then one card per story (Discord allows 10 per message)."""
     now = datetime.now(timezone.utc)
     start = now - timedelta(days=DAYS)
-    embed = discord.Embed(
-        title=f"{RLM}📰 نشرة الذكاء الاصطناعي الأسبوعية",
-        description=(f"{RLM}📅 من {start.day}/{start.month} إلى "
-                     f"{now.day}/{now.month}/{now.year}\n\n"
-                     f"> {RLM}{overview[:500]}\n\u200b"),
+    header = discord.Embed(
+        title=f"{RLM}\U0001F4F0 نشرة الذكاء الاصطناعي الأسبوعية",
+        description=(f"{RLM}\U0001F4C5 من {start.day}/{start.month} إلى "
+                     f"{now.day}/{now.month}/{now.year}\n\n{RLM}{overview[:400]}"),
         colour=discord.Colour.from_rgb(79, 70, 229),
     )
-    for number, story in enumerate(picked, 1):
-        icon, label = KINDS.get(story["kind"], KINDS["other"])
+    cards = [header]
+    for story in picked:
+        icon, label, colour = KINDS.get(story["kind"], KINDS["other"])
         item = story["item"]
-        value = (f"{RLM}{story['summary'][:500]}\n"
-                 f"{RLM}💡 **ليش يهمنا:** {story['why'][:250]}\n"
-                 f"{RLM}🔗 [اقرأ في {item['source']}]({item['link']})  •  {label}")
-        if number < len(picked):
-            value += "\n\u200b"  # blank line between stories
-        embed.add_field(name=f"{RLM}{icon}  {story['headline']}"[:256],
-                        value=value[:1024], inline=False)
-    embed.set_footer(text=f"{RLM}تلخيص Claude وقد يخطئ، التفاصيل في الروابط")
-    return embed
+        english = discord.utils.escape_markdown(item["title"][:150])
+        card = discord.Embed(
+            title=f"{RLM}{icon}  {story['headline']}"[:200],
+            url=item["link"],
+            description=(f"-# {english}\n\n"
+                         f"{RLM}{story['summary'][:400]}\n\n"
+                         f"{RLM}\U0001F4A1 **ليش يهمنا:** {story['why'][:200]}\n\n"
+                         f"{RLM}\U0001F517 [اقرأ في {item['source']}]({item['link']})"),
+            colour=colour,
+        )
+        card.set_footer(text=f"{RLM}{label}")
+        cards.append(card)
+    cards[-1].set_footer(text=f"{RLM}{cards[-1].footer.text}  •  تلخيص Claude وقد يخطئ")
+    return cards
 
 
-async def post(token, guild_id, embed):
+async def post(token, guild_id, embeds):
     # Logs in over HTTP only, so it does not disturb the running bot.
     client = discord.Client(intents=discord.Intents.none())
     try:
@@ -191,7 +197,7 @@ async def post(token, guild_id, embed):
         if channel is None:
             sys.exit(f"There is no #{CHANNEL} channel on this server.")
         try:
-            await channel.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
+            await channel.send(embeds=embeds, allowed_mentions=discord.AllowedMentions.none())
         except discord.Forbidden:
             sys.exit(f"ServerBot cannot post in #{CHANNEL}. In the channel's permissions, "
                      "allow ServerBot: View Channel, Send Messages, Embed Links.")
@@ -220,15 +226,13 @@ def main():
     if not items:
         sys.exit("No news found in the feeds.")
     print(f"{len(items)} headlines from the last {DAYS} days")
-    embed = build_embed(*summarise(items))
+    embeds = build_embeds(*summarise(items))
 
     if args.dry_run:
-        print(embed.title)
-        print(embed.description)
-        for field in embed.fields:
-            print(f"\n{field.name}\n{field.value}")
+        for embed in embeds:
+            print(f"\n{embed.title}\n{embed.description}")
         return
-    asyncio.run(post(token, int(guild_id), embed))
+    asyncio.run(post(token, int(guild_id), embeds))
 
 
 if __name__ == "__main__":
