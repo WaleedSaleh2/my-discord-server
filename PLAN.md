@@ -150,6 +150,12 @@ Later, based on use: Steam library commands (`/steam link`, `/library`, `/common
 
 See section 7 for how each command should behave.
 
+Weekly AI news summary (`ai_digest.py`, uses Claude Code with the owner's Pro subscription, no paid API):
+
+- [x] Write the script and post a summary on the test server
+- [ ] Owner approves how it looks
+- [ ] Post it on the main server and schedule it weekly on the PC
+
 **Done when:** all commands work on the main server and reminders survive a restart.
 
 ### Phase 5: Finishing touches

@@ -54,6 +54,19 @@ Intents), and the ServerBot role needs Manage Roles, Manage Server and Create In
 `/project` and `/issue` need a `GITHUB_TOKEN` in `.env`: a fine-grained token limited
 to the repositories we use, with Issues set to read and write (see section 8 of PLAN.md).
 
+## Weekly AI news summary
+
+```powershell
+python ai_digest.py --dry-run             # print it, post nothing
+python ai_digest.py                       # test server
+python ai_digest.py --target main --yes   # main server
+```
+
+Reads the TechCrunch and Ars Technica AI feeds and asks Claude Code (signed in with
+a Claude subscription, so it counts against that plan's usage limit) for the five
+main stories in Arabic. Claude gets no tools, and the links come from the feeds.
+ServerBot needs View Channel, Send Messages and Embed Links in `#ai-news`.
+
 ## Back up the data
 
 ```powershell
