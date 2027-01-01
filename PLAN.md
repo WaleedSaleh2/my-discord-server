@@ -153,7 +153,7 @@ See section 7 for how each command should behave.
 Batch 5 (Steam, needs a `STEAM_API_KEY` in `.env` and each member's Game details set to Public):
 
 - [x] `/steam link`, `unlink`, `week`, `/library`, `/common`; `/random` includes the Steam games we play (one hour or more in total); weekly play report in `game-chat` on Fridays from 15:00
-- [ ] Test on the test server, then the main one
+- [x] Test on the test server, then the main one (with the owner's account; friends link after joining)
 
 Family Sharing: the public API lists owned games only, so our family's library is the union of what each of us owns. Borrowed games are counted only through the recently played list (not yet verified with a real borrowed game).
 
