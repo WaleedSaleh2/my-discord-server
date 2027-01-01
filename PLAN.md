@@ -159,7 +159,7 @@ See section 7 for how each command should behave.
 - [x] Confirm that Crew and Devs cannot post in read-only channels
 - [ ] Create an invite limited to 3 uses with an expiry
 - [ ] Give each friend the Crew role, plus Gamers if they want it, plus Devs for the three who work on projects
-- [ ] Remove Manage Roles and Manage Channels from the ServerBot role (put them back for a moment before re-running `setup_server.py`)
+- [x] Remove Manage Roles and Manage Channels from the ServerBot role (put them back for a moment before re-running `setup_server.py`)
 - [ ] Set a reminder to renew the GitHub token before it expires (`/remind when:80d`)
 - [ ] Back up `data/bot.db` now and then with `python backup_db.py` (copies go to `backups/`, not to Git)
 
