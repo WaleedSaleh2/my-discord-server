@@ -61,11 +61,43 @@ GUIDE = (
         (
             ("/random pick", "يختار لعبة عشوائية من القائمة."),
             ("/random add game:<name>", "يضيف لعبة للقائمة."),
-            ("/random list", "يعرض كل الألعاب."),
+            ("/random list page:<n>", "يعرض ألعابنا (من ستيم واللي أضفناها)."),
             ("/random remove game:<name>", "يحذف لعبة (الاسم يكمّل لك تلقائيًا)."),
         ),
         ("/random add game:Minecraft", "/random pick"),
-        ("القائمة مشتركة لكل السيرفر.",),
+        (
+            "القائمة مشتركة لكل السيرفر.",
+            "ألعاب ستيم اللي لعبناها ساعة على الأقل تدخل تلقائيًا.",
+        ),
+    ),
+    Entry(
+        "steam", "🔗", "games",
+        "اربط حسابك في ستيم، وشوف ملخص اللعب.",
+        (
+            ("/steam link profile:<link>", "يربط صفحتك في ستيم."),
+            ("/steam week", "وش لعبنا من آخر ملخص."),
+            ("/steam unlink", "يحذف الربط."),
+        ),
+        ("/steam link profile:https://steamcommunity.com/id/yourname",),
+        (
+            "خلِّ Game details في خصوصية ستيم Public.",
+            "الملخص ينزل تلقائيًا كل جمعة من الساعة 3 العصر.",
+        ),
+    ),
+    Entry(
+        "library", "📚", "games",
+        "أكثر ألعابنا لعبًا في ستيم.",
+        (
+            ("/library", "للكل."),
+            ("/library member:<name>", "لعضو واحد."),
+        ),
+        ("/library",),
+    ),
+    Entry(
+        "common", "🤝", "games",
+        "الألعاب اللي يملكها كل من ربط حسابه.",
+        (("/common", "يحتاج حسابين مربوطين على الأقل."),),
+        ("/common",),
     ),
     Entry(
         "backlog", "🕹️", "games",

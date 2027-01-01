@@ -21,6 +21,7 @@ from dotenv import load_dotenv
 import db
 from commands.help import missing_from_guide
 from github_api import GitHub
+from steam_api import Steam
 
 # Command modules in the commands/ folder (loaded by name).
 EXTENSIONS = (
@@ -38,6 +39,7 @@ EXTENSIONS = (
     "commands.project",
     "commands.issue",
     "commands.invite",
+    "commands.steam",
 )
 
 # Under "discord." so bot.run() prints these lines with the library's own log output.
@@ -45,7 +47,7 @@ log = logging.getLogger("discord.serverbot")
 
 
 class ServerBot(commands.Bot):
-    def __init__(self, guild_id, github_token=None):
+    def __init__(self, guild_id, github_token=None, steam_key=None):
         # Slash commands only, so no Message Content intent is needed. The Server
         # Members intent (switched on in the developer portal) lets the bot see
         # who joins, to give roles from /invite create invites.
@@ -62,10 +64,14 @@ class ServerBot(commands.Bot):
         self.guild_id = guild_id
         self.db = None
         self.github = GitHub(github_token)
+        self.steam = Steam(steam_key)
 
     async def setup_hook(self):
         self.db = await db.connect()
         await self.github.start()
+        await self.steam.start()
+        if not self.steam.configured:
+            log.warning("STEAM_API_KEY is empty: the Steam commands will not work")
         if not self.github.configured:
             log.warning("GITHUB_TOKEN is empty: /issue will not work and /project will not check repositories")
         for extension in EXTENSIONS:
@@ -87,6 +93,7 @@ class ServerBot(commands.Bot):
     async def close(self):
         await super().close()
         await self.github.close()
+        await self.steam.close()
         if self.db is not None:
             await self.db.close()
 
@@ -132,7 +139,7 @@ def main():
         sys.exit(f"{guild_var} is empty or not a number. Put it in .env.")
 
     lock = lock_single_instance(args.target)  # noqa: F841 (must stay referenced)
-    bot = ServerBot(int(guild_id), os.getenv("GITHUB_TOKEN"))
+    bot = ServerBot(int(guild_id), os.getenv("GITHUB_TOKEN"), os.getenv("STEAM_API_KEY"))
     try:
         # Strip spaces and quotes that are easy to paste by mistake.
         bot.run(token.strip().strip("\"'"))

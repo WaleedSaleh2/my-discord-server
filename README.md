@@ -54,6 +54,13 @@ Intents), and the ServerBot role needs Manage Roles, Manage Server and Create In
 `/project` and `/issue` need a `GITHUB_TOKEN` in `.env`: a fine-grained token limited
 to the repositories we use, with Issues set to read and write (see section 8 of PLAN.md).
 
+## Steam
+
+Needs `STEAM_API_KEY` in `.env` (free, https://steamcommunity.com/dev/apikey). Each member
+runs `/steam link` once and sets Game details to Public in Steam's privacy settings.
+`/library`, `/common` and `/random` use the linked libraries; the bot posts a weekly play
+report in `#game-chat` on Fridays from 15:00, or when it next runs.
+
 ## Weekly AI news summary
 
 ```powershell

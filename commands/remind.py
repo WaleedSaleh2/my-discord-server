@@ -108,8 +108,9 @@ class Remind(commands.Cog):
     async def check_reminders(self):
         now = int(time.time())
         async with self.bot.db.execute(
-            "SELECT * FROM reminders WHERE sent = 0 AND due_at <= ? ORDER BY due_at LIMIT 50",
-            (now,),
+            "SELECT * FROM reminders WHERE sent = 0 AND due_at <= ? AND guild_id = ? "
+            "ORDER BY due_at LIMIT 50",
+            (now, self.bot.guild_id),
         ) as cur:
             rows = await cur.fetchall()
         for row in rows:

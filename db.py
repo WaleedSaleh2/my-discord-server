@@ -107,6 +107,34 @@ CREATE TABLE IF NOT EXISTS notes (
     tag TEXT COLLATE NOCASE,
     added_by INTEGER NOT NULL
 );
+
+-- /steam: linked profiles, playtime totals at the last weekly report, the
+-- games taken out of /random, and when the report was last posted.
+CREATE TABLE IF NOT EXISTS steam_links (
+    guild_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    steam_id TEXT NOT NULL,
+    persona TEXT NOT NULL,
+    linked_at INTEGER NOT NULL,
+    baseline_at INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS steam_baseline (
+    guild_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    appid INTEGER NOT NULL,
+    minutes INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id, appid)
+);
+CREATE TABLE IF NOT EXISTS steam_hidden (
+    guild_id INTEGER NOT NULL,
+    name TEXT NOT NULL COLLATE NOCASE,
+    PRIMARY KEY (guild_id, name)
+);
+CREATE TABLE IF NOT EXISTS steam_reports (
+    guild_id INTEGER PRIMARY KEY,
+    posted_at INTEGER NOT NULL
+);
 """
 
 
