@@ -120,7 +120,7 @@ Batch 1:
 - [x] `/remind`
 - [x] `/teams`
 - [x] `/poll`
-- [ ] Test every Batch 1 command on the test server, then the main one (test server done, including the restart test; commands synced to the main server, waiting for the owner's test there)
+- [x] Test every Batch 1 command on the test server, then the main one (restart test done on the test server)
 
 Batch 2 (after Batch 1 is tested):
 
@@ -128,7 +128,7 @@ Batch 2 (after Batch 1 is tested):
 - [x] `/tasks`
 - [x] `/focus`
 - [x] `/note`
-- [ ] Test every Batch 2 command on the test server, then the main one (test server done; main server not started)
+- [x] Test every Batch 2 command on the test server, then the main one
 - [x] `/help`: a guide to every command for the members. `/help` lists them all, `/help command:play` shows one in full. The text lives in `GUIDE` in `commands/help.py` (add an entry there whenever a command is added; the bot warns in the log if one is missing)
 
 Batch 3 (GitHub projects, needs a `GITHUB_TOKEN` in `.env`):
@@ -136,8 +136,8 @@ Batch 3 (GitHub projects, needs a `GITHUB_TOKEN` in `.env`):
 - [x] Create a fine-grained GitHub token (by hand) and put it in `.env`
 - [x] `/project` (register a project and its repository)
 - [x] `/issue` (create, list and close issues from Discord)
-- [ ] Test every Batch 3 command on the test server, then the main one (test server done; main server not started)
-- [ ] Turn on Issues and Pull requests in the GitHub webhook so they appear in `github`
+- [x] Test every Batch 3 command on the test server, then the main one
+- [x] Turn on Issues and Pull requests in the GitHub webhook so they appear in `github`
 
 Later, based on use: Steam library commands (`/steam link`, `/library`, `/common`; needs a free Steam Web API key in `.env` and each member's Steam game details set to public), `/news` with the latest headlines from our feeds, voice-time stats, a starboard for `clips`.
 
@@ -150,7 +150,7 @@ See section 7 for how each command should behave.
 - [ ] Server icon and name
 - [ ] Custom emojis, stickers and soundboard sounds
 - [ ] A repeating event for game night
-- [ ] A short pinned message in `general` explaining the channels and commands
+- [x] A short pinned message in `general` explaining the channels and commands (posted with `/help public:True`)
 
 ### Phase 6: Checks and invites
 
