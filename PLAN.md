@@ -148,7 +148,7 @@ See section 7 for how each command should behave.
 
 ### Phase 5: Finishing touches
 
-- [ ] Server icon and name
+- [x] Server icon and name (Respawn HQ, icon in `assets/server-icon.png`)
 - [ ] Custom emojis, stickers and soundboard sounds
 - [ ] A repeating event for game night
 - [x] A short pinned message in `general` explaining the channels and commands (posted with `/help public:True`)
@@ -160,7 +160,7 @@ See section 7 for how each command should behave.
 - [ ] Create an invite limited to 3 uses with an expiry
 - [ ] Give each friend the Crew role, plus Gamers if they want it, plus Devs for the three who work on projects
 - [x] Remove Manage Roles and Manage Channels from the ServerBot role (put them back for a moment before re-running `setup_server.py`)
-- [ ] Set a reminder to renew the GitHub token before it expires (`/remind when:80d`)
+- [x] Set a reminder to renew the GitHub token before it expires (`/remind when:80d`)
 - [ ] Back up `data/bot.db` now and then with `python backup_db.py` (copies go to `backups/`, not to Git)
 
 **Done when:** all 4 members can chat, talk and share their screens.
