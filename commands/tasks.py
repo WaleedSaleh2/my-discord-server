@@ -29,11 +29,13 @@ class Tasks(commands.GroupCog, name="tasks", description="Project task lists"):
 
     @add.autocomplete("project")
     async def project_autocomplete(self, interaction: discord.Interaction, current: str):
+        # Projects that already have tasks, plus the ones registered with /project.
         async with self.bot.db.execute(
-            "SELECT DISTINCT project FROM tasks WHERE guild_id = ? ORDER BY project",
-            (interaction.guild_id,),
+            "SELECT project AS name FROM tasks WHERE guild_id = ? "
+            "UNION SELECT name FROM projects WHERE guild_id = ? ORDER BY name",
+            (interaction.guild_id, interaction.guild_id),
         ) as cur:
-            names = [row["project"] for row in await cur.fetchall()]
+            names = [row["name"] for row in await cur.fetchall()]
         matches = [n for n in names if current.lower() in n.lower()]
         return [app_commands.Choice(name=n, value=n) for n in matches[:25]]
 

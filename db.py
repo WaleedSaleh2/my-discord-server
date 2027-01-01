@@ -79,6 +79,15 @@ CREATE TABLE IF NOT EXISTS tasks (
     done_by INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS projects (
+    guild_id INTEGER NOT NULL,
+    name TEXT NOT NULL COLLATE NOCASE,
+    repo TEXT NOT NULL,               -- owner/name on GitHub
+    description TEXT,
+    created_by INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, name)
+);
+
 CREATE TABLE IF NOT EXISTS notes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id INTEGER NOT NULL,

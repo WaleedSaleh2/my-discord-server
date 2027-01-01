@@ -1,61 +1,289 @@
-"""/help: a short guide to every command, written for the server members (Arabic).
+"""/help: the guide to every command, written for the server members (Arabic).
 
-Keep this text in step with the commands. The same text is meant to be
-pinned in the general channel (Phase 5 of PLAN.md).
+- /help shows every command grouped by category, one line each.
+- /help command:<name> shows one command in full: each sub-command, what every
+  field means, examples and notes.
+
+Layout rule: Arabic and English do not mix well on one line in Discord, so the
+English syntax and examples always sit on their own lines.
+
+GUIDE is the only place to edit. When you add a command, add an Entry here:
+bot.py warns in the log if a command has no entry.
+as_text() gives a plain-text version to pin in the general channel (Phase 5).
 """
+
+from dataclasses import dataclass, field
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 
-TITLE = "📖 دليل أوامر البوت"
+INTRO = "اكتب `/` في أي قناة واختر الأمر من القائمة، والبوت يسألك عن البيانات خانة خانة."
+DETAIL_HINT = "لتفاصيل أي أمر (أوامره الفرعية وأمثلة)، اكتب:\n`/help command:play`"
+FOOTER = "البوت يشتغل من جهاز صاحب السيرفر. إذا ما ردّت الأوامر فالبوت طافي."
 
-INTRO = "اكتب `/` في أي قناة واختر الأمر. الأوامر الأساسية:"
+# key -> (title, colour)
+CATEGORIES = {
+    "games": ("🎮 الألعاب", discord.Colour.green()),
+    "time": ("⏰ الوقت", discord.Colour.orange()),
+    "work": ("💻 الشغل والبرمجة", discord.Colour.blue()),
+    "other": ("🔧 أخرى", discord.Colour.light_grey()),
+}
 
-FIELDS = (
-    (
-        "🎮 الألعاب",
-        "`/play game time` يسأل الشلة مين جاي للعب وينبّه Gamers. اضغط In أو Maybe أو Out.\n"
-        "`/random pick` يختار لعبة من قائمتنا. وللقائمة: `/random add` و`/random list` و`/random remove`.\n"
-        "`/backlog add` ألعاب نبي نجربها، و`/backlog vote` للتصويت، و`/backlog list` للترتيب.\n"
-        "`/teams` يقسّم اللي في الروم الصوتي فريقين. أو اكتب `names:` أسماء بينها فاصلة.\n"
-        "`/poll question options` تصويت سريع، الخيارات بينها فاصلة (من 2 إلى 5).",
+
+@dataclass(frozen=True)
+class Entry:
+    name: str  # the command, without the slash
+    icon: str
+    category: str
+    summary: str  # one Arabic line
+    usage: tuple  # ((syntax, Arabic explanation), ...)
+    examples: tuple = ()
+    notes: tuple = field(default_factory=tuple)
+
+
+GUIDE = (
+    Entry(
+        "play", "🎮", "games",
+        "اسأل الشلة مين جاي للعب، والكل يرد بالأزرار.",
+        (("/play game:<name> time:<when>", "يرسل رسالة فيها اللعبة والوقت وأزرار الرد."),),
+        ("/play game:Rocket League time:9pm",),
+        (
+            "الأزرار: ✅ In و 🤔 Maybe و ❌ Out، وتقدر تغيّر ردّك بأي وقت.",
+            "الرسالة تنبّه كل من عنده دور Gamers.",
+            "الأزرار تبقى شغّالة حتى بعد إعادة تشغيل البوت.",
+        ),
     ),
-    (
-        "⏰ الوقت",
-        "`/remind when text` تذكير في نفس القناة. مثال: `/remind 30m اتصل بأحمد` أو `/remind 9pm مباراة`. "
-        "الوقت بتوقيت البحرين.\n"
-        "`/focus start` مؤقت تركيز (25 دقيقة افتراضيًا) ينبّهك لما يخلص. `/focus stop` للإلغاء.",
+    Entry(
+        "random", "🎲", "games",
+        "قائمة ألعابنا، واختيار لعبة عشوائية منها.",
+        (
+            ("/random pick", "يختار لعبة عشوائية من القائمة."),
+            ("/random add game:<name>", "يضيف لعبة للقائمة."),
+            ("/random list", "يعرض كل الألعاب."),
+            ("/random remove game:<name>", "يحذف لعبة (الاسم يكمّل لك تلقائيًا)."),
+        ),
+        ("/random add game:Minecraft", "/random pick"),
+        ("القائمة مشتركة لكل السيرفر.",),
     ),
-    (
-        "💻 الشغل والبرمجة",
-        "`/tasks add project text` مهمة جديدة لمشروع. `/tasks list` للعرض و`/tasks done task_id` للإنجاز.\n"
-        "`/note add text tag` احفظ رابط أو ملاحظة للكل. `/note search query` للبحث.",
+    Entry(
+        "backlog", "🕹️", "games",
+        "ألعاب نبي نجربها مع تصويت، والأكثر أصواتًا يطلع فوق.",
+        (
+            ("/backlog add game:<name>", "يضيف لعبة نبي نجربها."),
+            ("/backlog vote game:<name>", "تصوّت للعبة، أو تسحب صوتك لو صوّتّ قبل."),
+            ("/backlog list", "يعرض الألعاب مرتبة بعدد الأصوات."),
+            ("/backlog remove game:<name>", "يحذف لعبة."),
+        ),
+        ("/backlog add game:Valorant", "/backlog vote game:Valorant"),
+        (
+            "لما تضيف لعبة يُحسب صوتك تلقائيًا.",
+            "الحذف لمن أضاف اللعبة أو للمشرف فقط.",
+        ),
     ),
-    (
-        "🔧 أخرى",
-        "`/ping` يتأكد أن البوت شغّال. `/help` يعرض هذا الدليل.",
+    Entry(
+        "teams", "👥", "games",
+        "يقسّم الشلة لفرق عشوائية.",
+        (
+            ("/teams", "يقسّم اللي في الروم الصوتي لفريقين."),
+            ("/teams teams:<2-4>", "يغيّر عدد الفرق."),
+            ("/teams names:<a, b, c>", "يقسّم أسماء تكتبها بنفسك (بينها فاصلة)."),
+        ),
+        ("/teams", "/teams teams:3", "/teams names:Ali, Sara, Omar, Huda"),
+        (
+            "بدون names لازم تكون داخل روم صوتي.",
+            "البوتات ما تدخل في التقسيم.",
+        ),
+    ),
+    Entry(
+        "poll", "📊", "games",
+        "تصويت سريع بأزرار.",
+        (("/poll question:<text> options:<a, b, c>", "من 2 إلى 5 خيارات بينها فاصلة."),),
+        ("/poll question:What do we play? options:Rocket League, Minecraft, Valorant",),
+        (
+            "صوت واحد لكل شخص، وتقدر تغيّر صوتك.",
+            "النتائج تظهر بالأعداد والنسب.",
+            "الأزرار تبقى شغّالة حتى بعد إعادة تشغيل البوت.",
+        ),
+    ),
+    Entry(
+        "remind", "⏰", "time",
+        "تذكير يوصلك في نفس القناة.",
+        (("/remind when:<time> text:<what>", "يذكّرك بالوقت المحدد، ومعه منشن لك."),),
+        (
+            "/remind when:30m text:call Ahmed",
+            "/remind when:1h30m text:check the build",
+            "/remind when:9pm text:match night",
+        ),
+        (
+            "صيغ الوقت: `30m` دقائق، `2h` ساعات، `1d` أيام، أو ساعة مثل `21:00` و`9pm`.",
+            "الوقت بتوقيت البحرين.",
+            "إذا كان البوت طافي وقت التذكير، يوصلك أول ما يشتغل مع تنبيه أنه متأخر.",
+        ),
+    ),
+    Entry(
+        "focus", "🎯", "time",
+        "مؤقت تركيز للشغل أو البرمجة.",
+        (
+            ("/focus start minutes:<n> goal:<text>", "يبدأ جلسة وينبّهك لما تخلص (الهدف اختياري)."),
+            ("/focus stop", "يلغي جلستك."),
+        ),
+        ("/focus start", "/focus start minutes:50 goal:finish the bot"),
+        (
+            "الافتراضي 25 دقيقة، والحد الأقصى 180.",
+            "جلسة واحدة لكل شخص في نفس الوقت.",
+            "تبقى الجلسة حتى بعد إعادة تشغيل البوت.",
+        ),
+    ),
+    Entry(
+        "project", "📁", "work",
+        "مشاريعنا، وكل مشروع مربوط بمستودع على GitHub.",
+        (
+            ("/project add name:<name> repo:<owner/name> description:<text>", "يسجّل مشروعًا (الوصف اختياري)."),
+            ("/project list", "يعرض المشاريع وروابط مستودعاتها."),
+            ("/project remove name:<name>", "يحذف المشروع من القائمة."),
+        ),
+        ("/project add name:Bot repo:WaleedSaleh2/my-discord-server",),
+        (
+            "يقبل أيضًا رابط المستودع الكامل.",
+            "حذف المشروع ما يمس مستودع GitHub.",
+            "لازم يكون المستودع ضمن صلاحيات توكن البوت.",
+            "الحذف لمن سجّل المشروع أو للمشرف فقط.",
+        ),
+    ),
+    Entry(
+        "issue", "🐛", "work",
+        "مهام المشروع على GitHub من دسكورد.",
+        (
+            ("/issue create project:<name> title:<text> body:<text>", "ينشئ مهمة جديدة (التفاصيل اختيارية)."),
+            ("/issue list project:<name>", "يعرض المهام المفتوحة."),
+            ("/issue close project:<name> number:<n>", "يقفل مهمة."),
+        ),
+        ("/issue create project:Bot title:add polls", "/issue list project:Bot", "/issue close project:Bot number:3"),
+        (
+            "المشروع لازم يكون مسجّل بأمر project أولًا.",
+            "المهمة تظهر في GitHub، وفي آخرها اسم من أنشأها من دسكورد.",
+            "تظهر الإشعارات في قناة github إذا فعّلنا أحداث Issues.",
+        ),
+    ),
+    Entry(
+        "tasks", "📋", "work",
+        "قائمة مهام خفيفة لكل مشروع، داخل دسكورد فقط.",
+        (
+            ("/tasks add project:<name> text:<what>", "يضيف مهمة."),
+            ("/tasks list project:<name> show_done:<true>", "يعرض المهام المفتوحة (الخيارات اختيارية)."),
+            ("/tasks done task_id:<n>", "يعلّم المهمة منجزة."),
+            ("/tasks remove task_id:<n>", "يحذف المهمة."),
+        ),
+        ("/tasks add project:Bot text:add reminders", "/tasks done task_id:1"),
+        (
+            "رقم المهمة يظهر بجانبها مثل #3.",
+            "لمهام الكود الحقيقية استخدم issue بدل هذا الأمر.",
+        ),
+    ),
+    Entry(
+        "note", "📝", "work",
+        "ملاحظات وروابط نحفظها ونبحث فيها كلنا.",
+        (
+            ("/note add text:<text> tag:<label>", "يحفظ ملاحظة أو رابطًا (الوسم اختياري)."),
+            ("/note list tag:<label>", "يعرض آخر الملاحظات."),
+            ("/note search query:<words>", "يبحث في الملاحظات والوسوم."),
+            ("/note remove note_id:<n>", "يحذف ملاحظة."),
+        ),
+        ("/note add text:https://docs.python.org tag:python", "/note search query:python"),
+        ("الحذف لمن حفظ الملاحظة أو للمشرف فقط.",),
+    ),
+    Entry(
+        "ping", "🏓", "other",
+        "يتأكد إن البوت شغّال.",
+        (("/ping", "يرد Pong مع سرعة الاتصال بالميلي ثانية."),),
+    ),
+    Entry(
+        "help", "📖", "other",
+        "يعرض هذا الدليل.",
+        (
+            ("/help", "يعرض كل الأوامر."),
+            ("/help command:<name>", "يعرض تفاصيل أمر معيّن."),
+        ),
+        ("/help", "/help command:remind"),
     ),
 )
 
-FOOTER = "البوت يشتغل من جهاز صاحب السيرفر. إذا ما ردّت الأوامر فالبوت طافي."
+BY_NAME = {entry.name: entry for entry in GUIDE}
 
 
-def build_embed():
-    embed = discord.Embed(title=TITLE, description=INTRO, colour=discord.Colour.blurple())
-    for name, value in FIELDS:
-        embed.add_field(name=name, value=value, inline=False)
+def missing_from_guide(command_names):
+    """Return (commands with no entry, entries with no command)."""
+    names = set(command_names)
+    return sorted(names - BY_NAME.keys()), sorted(BY_NAME.keys() - names)
+
+
+def overview_embeds():
+    """Every command, one line each, one embed per category."""
+    embeds = []
+    for index, (key, (title, colour)) in enumerate(CATEGORIES.items()):
+        embed = discord.Embed(title=title, colour=colour)
+        if index == 0:
+            embed.description = f"{INTRO}\n\n{DETAIL_HINT}"
+        for entry in (e for e in GUIDE if e.category == key):
+            embed.add_field(name=f"{entry.icon} /{entry.name}", value=entry.summary, inline=False)
+        if index == len(CATEGORIES) - 1:
+            embed.set_footer(text=FOOTER)
+        embeds.append(embed)
+    return embeds
+
+
+def detail_embed(entry):
+    """One command in full."""
+    _title, colour = CATEGORIES[entry.category]
+    embed = discord.Embed(
+        title=f"{entry.icon} /{entry.name}", description=entry.summary, colour=colour
+    )
+    usage = "\n".join(f"`{syntax}`\n↳ {what}" for syntax, what in entry.usage)
+    embed.add_field(name="طريقة الاستخدام", value=usage, inline=False)
+    if entry.examples:
+        embed.add_field(
+            name="أمثلة",
+            value="\n".join(f"`{e}`" for e in entry.examples),
+            inline=False,
+        )
+    if entry.notes:
+        embed.add_field(
+            name="ملاحظات",
+            value="\n".join(f"• {n}" for n in entry.notes),
+            inline=False,
+        )
     embed.set_footer(text=FOOTER)
     return embed
+
+
+def as_text():
+    """The overview as plain Discord text, for a pinned message."""
+    parts = [f"📖 **دليل أوامر البوت**\n{INTRO}\n{DETAIL_HINT}"]
+    for key, (title, _colour) in CATEGORIES.items():
+        block = [f"**{title}**"]
+        for entry in (e for e in GUIDE if e.category == key):
+            block.append(f"{entry.icon} **/{entry.name}**\n{entry.summary}")
+        parts.append("\n".join(block))
+    parts.append(FOOTER)
+    return "\n\n".join(parts)
 
 
 class Help(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="help", description="Show all bot commands and how to use them")
-    async def help(self, interaction: discord.Interaction):
-        await interaction.response.send_message(embed=build_embed(), ephemeral=True)
+    @app_commands.command(name="help", description="Show all bot commands, or one command in detail")
+    @app_commands.describe(command="Pick a command to see it in detail")
+    @app_commands.choices(
+        command=[app_commands.Choice(name=f"/{e.name}", value=e.name) for e in GUIDE]
+    )
+    async def help(self, interaction: discord.Interaction, command: str | None = None):
+        if command and command in BY_NAME:
+            embeds = [detail_embed(BY_NAME[command])]
+        else:
+            embeds = overview_embeds()
+        await interaction.response.send_message(embeds=embeds, ephemeral=True)
 
 
 async def setup(bot):

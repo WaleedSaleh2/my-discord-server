@@ -39,8 +39,12 @@ python bot.py --target main --yes    # main server
 ```
 
 The bot runs on this PC, so its commands stop when the PC is off.
-Commands: `/ping`, `/play`, `/random`, `/remind`, `/teams`, `/poll`,
-`/backlog`, `/tasks`, `/focus`, `/note`. See section 7 of [PLAN.md](PLAN.md).
+Commands: `/ping`, `/help`, `/play`, `/random`, `/remind`, `/teams`, `/poll`,
+`/backlog`, `/tasks`, `/focus`, `/note`, `/project`, `/issue`.
+Members can type `/help` in Discord for the guide. See section 7 of [PLAN.md](PLAN.md).
+
+`/project` and `/issue` need a `GITHUB_TOKEN` in `.env`: a fine-grained token limited
+to the repositories we use, with Issues set to read and write (see section 8 of PLAN.md).
 
 ## Not in this repository
 

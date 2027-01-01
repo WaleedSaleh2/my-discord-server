@@ -18,6 +18,8 @@ from discord.ext import commands
 from dotenv import load_dotenv
 
 import db
+from commands.help import missing_from_guide
+from github_api import GitHub
 
 # Command modules in the commands/ folder (loaded by name).
 EXTENSIONS = (
@@ -32,6 +34,8 @@ EXTENSIONS = (
     "commands.tasks",
     "commands.focus",
     "commands.note",
+    "commands.project",
+    "commands.issue",
 )
 
 # Under "discord." so bot.run() prints these lines with the library's own log output.
@@ -39,7 +43,7 @@ log = logging.getLogger("discord.serverbot")
 
 
 class ServerBot(commands.Bot):
-    def __init__(self, guild_id):
+    def __init__(self, guild_id, github_token=None):
         # Slash commands only, so no Message Content intent is needed.
         super().__init__(
             command_prefix=commands.when_mentioned,
@@ -51,11 +55,21 @@ class ServerBot(commands.Bot):
         )
         self.guild_id = guild_id
         self.db = None
+        self.github = GitHub(github_token)
 
     async def setup_hook(self):
         self.db = await db.connect()
+        await self.github.start()
+        if not self.github.configured:
+            log.warning("GITHUB_TOKEN is empty: /issue will not work and /project will not check repositories")
         for extension in EXTENSIONS:
             await self.load_extension(extension)
+        # Keep the /help guide in step with the commands.
+        no_entry, no_command = missing_from_guide(c.name for c in self.tree.get_commands())
+        if no_entry:
+            log.warning("These commands have no entry in the /help guide: %s", ", ".join(no_entry))
+        if no_command:
+            log.warning("The /help guide mentions commands that do not exist: %s", ", ".join(no_command))
         guild = discord.Object(id=self.guild_id)
         self.tree.copy_global_to(guild=guild)
         synced = await self.tree.sync(guild=guild)
@@ -66,6 +80,7 @@ class ServerBot(commands.Bot):
 
     async def close(self):
         await super().close()
+        await self.github.close()
         if self.db is not None:
             await self.db.close()
 
@@ -91,7 +106,7 @@ def main():
     if not guild_id or not guild_id.strip().isdigit():
         sys.exit(f"{guild_var} is empty or not a number. Put it in .env.")
 
-    bot = ServerBot(int(guild_id))
+    bot = ServerBot(int(guild_id), os.getenv("GITHUB_TOKEN"))
     try:
         # Strip spaces and quotes that are easy to paste by mistake.
         bot.run(token.strip().strip("\"'"))

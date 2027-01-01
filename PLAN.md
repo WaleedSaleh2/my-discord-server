@@ -129,7 +129,15 @@ Batch 2 (after Batch 1 is tested):
 - [x] `/focus`
 - [x] `/note`
 - [ ] Test every Batch 2 command on the test server, then the main one (test server done; main server not started)
-- [x] `/help`: a short guide to every command for the members (text is in `commands/help.py`)
+- [x] `/help`: a guide to every command for the members. `/help` lists them all, `/help command:play` shows one in full. The text lives in `GUIDE` in `commands/help.py` (add an entry there whenever a command is added; the bot warns in the log if one is missing)
+
+Batch 3 (GitHub projects, needs a `GITHUB_TOKEN` in `.env`):
+
+- [x] Create a fine-grained GitHub token (by hand) and put it in `.env`
+- [x] `/project` (register a project and its repository)
+- [x] `/issue` (create, list and close issues from Discord)
+- [ ] Test every Batch 3 command on the test server, then the main one (test server done; main server not started)
+- [ ] Turn on Issues and Pull requests in the GitHub webhook so they appear in `github`
 
 Later, based on use: Steam library commands (`/steam link`, `/library`, `/common`; needs a free Steam Web API key in `.env` and each member's Steam game details set to public), `/news` with the latest headlines from our feeds, voice-time stats, a starboard for `clips`.
 
@@ -195,6 +203,7 @@ discord-server/
 ├── setup_server.py     # builds the server
 ├── bot.py              # starts the bot
 ├── db.py               # SQLite tables and connection
+├── github_api.py       # small GitHub client used by /project and /issue
 ├── commands/
 │   ├── ping.py
 │   ├── help.py
@@ -206,7 +215,9 @@ discord-server/
 │   ├── backlog.py
 │   ├── tasks.py
 │   ├── focus.py
-│   └── note.py
+│   ├── note.py
+│   ├── project.py
+│   └── issue.py
 └── data/
     └── bot.db          # created on first run, never committed
 ```
@@ -217,6 +228,7 @@ discord-server/
 DISCORD_TOKEN=
 TEST_GUILD_ID=
 MAIN_GUILD_ID=
+GITHUB_TOKEN=
 ```
 
 `.gitignore`:
@@ -291,6 +303,24 @@ tzdata
 - Shared notes and links. `/note add text tag`, `list`, `search` and `remove`.
 - Only the person who saved a note, or a moderator, can delete it.
 
+### `/project`
+
+- Our projects, each linked to a GitHub repository. `/project add name repo`, `list` and `remove`.
+- `repo` is `owner/name` or the full link. When `GITHUB_TOKEN` is set, the bot checks that the repository exists and the token can reach it.
+- Removing a project does not touch the GitHub repository.
+
+### `/issue`
+
+- `/issue create project title body`, `/issue list project` and `/issue close project number`.
+- Works on the repository registered for the project. The issue text ends with a line saying who created it from Discord (the issue itself is made by the token owner's GitHub account).
+- Pull requests are left out of `list`.
+
+### `/help`
+
+- `/help` shows every command grouped by category, one line each. Only the person who asked sees it.
+- `/help command:name` shows one command in full: each sub-command and field, examples and notes.
+- Written in Arabic; syntax and examples stay in English on their own lines.
+
 ### Mentions
 
 The bot pings nobody by default, so a game or note named `@everyone` cannot ping the server. `/play` (the Gamers role) and `/remind` (the person) allow their own mentions.
@@ -302,6 +332,7 @@ The bot pings nobody by default, so a game or note named `@everyone` cannot ping
 3. Webhook URLs are secret too: anyone who has one can post in the channel.
 4. Check `git status` before the first commit and confirm that `.env` is not listed.
 5. Test on the test server first.
+6. The `GITHUB_TOKEN` is a password for our repositories. Make it a fine-grained token that can reach only the repositories we use, with only Issues (read and write) and Metadata (read), and give it an expiry. Keep it in `.env` only. If it leaks, delete it on GitHub at once.
 
 ## 9. Starting in Claude Code
 
