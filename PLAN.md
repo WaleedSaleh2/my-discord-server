@@ -155,7 +155,7 @@ See section 7 for how each command should behave.
 
 ### Phase 6: Checks and invites
 
-- [ ] Use View Server As Role to check what Crew and `@everyone` can see
+- [x] Use View Server As Role to check what Crew, Devs and `@everyone` can see
 - [ ] Confirm that Crew cannot post in read-only channels
 - [ ] Create an invite limited to 3 uses with an expiry
 - [ ] Give each friend the Crew role, plus Gamers if they want it, plus Devs for the three who work on projects
