@@ -30,11 +30,15 @@ class ChannelSpec:
 class CategorySpec:
     name: str
     channels: tuple
+    # The member role that can see this category. Crew sees everything except
+    # the categories that name another role here.
+    access_role: str = "Crew"
 
 
 # "Owner" is not a role: it comes with owning the server.
 CREW_ROLE = "Crew"
 GAMERS_ROLE = "Gamers"
+DEVS_ROLE = "Devs"
 BOTS_ROLE = "Bots"
 
 ROLES = (
@@ -47,6 +51,8 @@ ROLES = (
     ),
     # Gamers: no extra permissions; exists to be mentioned by /play.
     RoleSpec(GAMERS_ROLE, mentionable=True),
+    # Devs: the members who work on the projects. Only Devs see DEV AND WORK.
+    RoleSpec(DEVS_ROLE),
     # Bots: ready-made bots; per-channel access is set on their channels.
     RoleSpec(BOTS_ROLE),
 )
@@ -76,7 +82,8 @@ CATEGORIES = (
     ),
     CategorySpec(
         "DEV AND WORK",
-        (
+        access_role=DEVS_ROLE,
+        channels=(
             ChannelSpec("dev-chat", "text", "Code questions and tools"),
             ChannelSpec("projects", "forum", "One post per project"),
             ChannelSpec(

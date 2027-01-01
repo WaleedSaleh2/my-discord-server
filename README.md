@@ -46,6 +46,15 @@ Members can type `/help` in Discord for the guide. See section 7 of [PLAN.md](PL
 `/project` and `/issue` need a `GITHUB_TOKEN` in `.env`: a fine-grained token limited
 to the repositories we use, with Issues set to read and write (see section 8 of PLAN.md).
 
+## Back up the data
+
+```powershell
+python backup_db.py
+```
+
+Copies `data/bot.db` to `backups/` (newest 10 kept). It is safe while the bot runs.
+`backups/` is ignored by Git, because the lists belong to the group.
+
 ## Not in this repository
 
 `.env` (token and server IDs) and `data/` (the database) are ignored by Git.

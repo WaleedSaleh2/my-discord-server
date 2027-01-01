@@ -114,21 +114,26 @@ async def ensure_role(guild, spec, report):
     return role
 
 
-def overwrite_plan(roles, me, spec=None, kind="category"):
+def overwrite_plan(roles, me, spec=None, kind="category", access=config.CREW_ROLE):
     """Return [(target, label, wanted_permissions)] for one channel.
+
+    `access` is the member role that sees the channel. When it is not Crew,
+    Crew is explicitly hidden (a member who also has the access role still
+    sees it, because an allow from any of their roles wins over a deny).
 
     Order matters: the bot is set first so it never loses sight of the
     channel while @everyone is being hidden.
     """
     crew = roles[config.CREW_ROLE]
+    member = roles[access]
     bots = roles[config.BOTS_ROLE]
     everyone = roles["@everyone"]
 
-    crew_perms = {"view_channel": True}
+    member_perms = {"view_channel": True}
     if kind == "voice":
-        crew_perms.update(connect=True, speak=True, stream=True)
+        member_perms.update(connect=True, speak=True, stream=True)
     if spec is not None and spec.read_only:
-        crew_perms.update(
+        member_perms.update(
             send_messages=False,
             send_messages_in_threads=False,
             create_public_threads=False,
@@ -137,8 +142,10 @@ def overwrite_plan(roles, me, spec=None, kind="category"):
 
     plan = [
         (me, "ServerBot", {"view_channel": True}),
-        (crew, config.CREW_ROLE, crew_perms),
+        (member, access, member_perms),
     ]
+    if access != config.CREW_ROLE:
+        plan.append((crew, config.CREW_ROLE, {"view_channel": False}))
     if spec is not None and spec.bot_post:
         plan.append((
             bots,
@@ -176,7 +183,7 @@ def creation_overwrites(plan):
 
 
 async def ensure_category(guild, spec, roles, report):
-    plan = overwrite_plan(roles, guild.me)
+    plan = overwrite_plan(roles, guild.me, access=spec.access_role)
     category = find_by_name(guild.categories, spec.name)
     if category is None:
         report.change(f"create category {spec.name}")
@@ -191,8 +198,8 @@ async def ensure_category(guild, spec, roles, report):
     return category
 
 
-async def ensure_channel(guild, category, cat_name, spec, roles, report):
-    plan = overwrite_plan(roles, guild.me, spec, spec.kind)
+async def ensure_channel(guild, category, cat_name, spec, roles, report, access):
+    plan = overwrite_plan(roles, guild.me, spec, spec.kind, access)
     label = f"#{spec.name}" if spec.kind != "voice" else f"voice {spec.name}"
     channel = find_channel(guild, spec.name, spec.kind)
 
@@ -247,7 +254,10 @@ async def build(guild, dry_run):
     for cat_spec in config.CATEGORIES:
         category = await ensure_category(guild, cat_spec, roles, report)
         for ch_spec in cat_spec.channels:
-            await ensure_channel(guild, category, cat_spec.name, ch_spec, roles, report)
+            await ensure_channel(
+                guild, category, cat_spec.name, ch_spec, roles, report,
+                cat_spec.access_role,
+            )
 
     print()
     if report.changes == 0:

@@ -14,7 +14,7 @@ This file is the project reference. Keep it in the root of the GitHub repository
 | Code | Private GitHub repository | History and backup; friends can be added later |
 | Tools | VS Code with Claude Code | Edits, runs and tests the code on the owner's PC |
 | Hosting | Owner's PC | Free. Move to a hosted machine only if 24/7 is needed |
-| Roles | Owner, Crew, Gamers, Bots | No role per game, because the games vary |
+| Roles | Owner, Crew, Gamers, Devs, Bots | No role per game, because the games vary |
 
 **What stops when the PC is off:** only our own bot. Discord hosts the server, and the ready-made bots run on their makers' machines.
 
@@ -46,8 +46,9 @@ If Discord refuses to create the forum channel, enable Community in Server Setti
 | Role | Who | Can do |
 |---|---|---|
 | Owner | Server owner | Everything (comes with ownership, not a role to create) |
-| Crew | All 4 friends | See all channels, chat, talk, share screen, add emojis, create events |
+| Crew | All 4 friends | See every channel except DEV AND WORK, chat, talk, share screen, add emojis, create events |
 | Gamers | Anyone who wants game calls | No extra permissions; exists to be mentioned |
+| Devs | The members who work on the projects | See the DEV AND WORK category (Crew alone does not) |
 | Bots | Ready-made bots | See and post in their own channels only |
 
 Rules:
@@ -157,7 +158,10 @@ See section 7 for how each command should behave.
 - [ ] Use View Server As Role to check what Crew and `@everyone` can see
 - [ ] Confirm that Crew cannot post in read-only channels
 - [ ] Create an invite limited to 3 uses with an expiry
-- [ ] Give each friend the Crew role, plus Gamers if they want it
+- [ ] Give each friend the Crew role, plus Gamers if they want it, plus Devs for the three who work on projects
+- [ ] Remove Manage Roles and Manage Channels from the ServerBot role (put them back for a moment before re-running `setup_server.py`)
+- [ ] Set a reminder to renew the GitHub token before it expires (`/remind when:80d`)
+- [ ] Back up `data/bot.db` now and then with `python backup_db.py` (copies go to `backups/`, not to Git)
 
 **Done when:** all 4 members can chat, talk and share their screens.
 
