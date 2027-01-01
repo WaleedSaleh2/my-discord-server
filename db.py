@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS reminders (
     channel_id INTEGER NOT NULL,
     due_at INTEGER NOT NULL,          -- unix seconds (UTC)
     text TEXT NOT NULL,
-    sent INTEGER NOT NULL DEFAULT 0
+    sent INTEGER NOT NULL DEFAULT 0,
+    kind TEXT NOT NULL DEFAULT 'remind'   -- remind, or focus for /focus sessions
 );
 CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders (sent, due_at);
 
@@ -54,7 +55,48 @@ CREATE TABLE IF NOT EXISTS poll_votes (
     option_idx INTEGER NOT NULL,
     PRIMARY KEY (message_id, user_id)
 );
+
+CREATE TABLE IF NOT EXISTS backlog (
+    guild_id INTEGER NOT NULL,
+    name TEXT NOT NULL COLLATE NOCASE,
+    added_by INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, name)
+);
+CREATE TABLE IF NOT EXISTS backlog_votes (
+    guild_id INTEGER NOT NULL,
+    name TEXT NOT NULL COLLATE NOCASE,
+    user_id INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, name, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id INTEGER NOT NULL,
+    project TEXT NOT NULL COLLATE NOCASE,
+    text TEXT NOT NULL,
+    created_by INTEGER NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    done_by INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    tag TEXT COLLATE NOCASE,
+    added_by INTEGER NOT NULL
+);
 """
+
+
+async def _migrate(db):
+    """Bring a database made by an older version up to date."""
+    async with db.execute("PRAGMA table_info(reminders)") as cur:
+        columns = {row["name"] for row in await cur.fetchall()}
+    if "kind" not in columns:
+        await db.execute(
+            "ALTER TABLE reminders ADD COLUMN kind TEXT NOT NULL DEFAULT 'remind'"
+        )
 
 
 async def connect():
@@ -63,5 +105,6 @@ async def connect():
     db = await aiosqlite.connect(DB_PATH)
     db.row_factory = aiosqlite.Row
     await db.executescript(SCHEMA)
+    await _migrate(db)
     await db.commit()
     return db

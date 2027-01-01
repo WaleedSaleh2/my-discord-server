@@ -22,11 +22,16 @@ import db
 # Command modules in the commands/ folder (loaded by name).
 EXTENSIONS = (
     "commands.ping",
+    "commands.help",
     "commands.play",
     "commands.random_game",
     "commands.remind",
     "commands.teams",
     "commands.poll",
+    "commands.backlog",
+    "commands.tasks",
+    "commands.focus",
+    "commands.note",
 )
 
 # Under "discord." so bot.run() prints these lines with the library's own log output.
@@ -40,6 +45,9 @@ class ServerBot(commands.Bot):
             command_prefix=commands.when_mentioned,
             intents=discord.Intents.default(),
             help_command=None,
+            # Nobody is pinged by default, so a game or note named "@everyone"
+            # cannot ping the server. /play and /remind allow their own mentions.
+            allowed_mentions=discord.AllowedMentions.none(),
         )
         self.guild_id = guild_id
         self.db = None

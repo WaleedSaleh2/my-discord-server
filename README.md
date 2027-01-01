@@ -31,6 +31,17 @@ python setup_server.py --target main --yes
 The script creates what is missing and never deletes anything, so running it
 twice is safe. A second run should report "No changes needed."
 
+## Run the bot
+
+```powershell
+python bot.py                        # test server
+python bot.py --target main --yes    # main server
+```
+
+The bot runs on this PC, so its commands stop when the PC is off.
+Commands: `/ping`, `/play`, `/random`, `/remind`, `/teams`, `/poll`,
+`/backlog`, `/tasks`, `/focus`, `/note`. See section 7 of [PLAN.md](PLAN.md).
+
 ## Not in this repository
 
 `.env` (token and server IDs) and `data/` (the database) are ignored by Git.

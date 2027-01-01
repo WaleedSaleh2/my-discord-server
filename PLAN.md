@@ -124,11 +124,12 @@ Batch 1:
 
 Batch 2 (after Batch 1 is tested):
 
-- [ ] `/backlog`
-- [ ] `/tasks`
-- [ ] `/focus`
-- [ ] `/note`
-- [ ] Test every Batch 2 command on the test server, then the main one
+- [x] `/backlog`
+- [x] `/tasks`
+- [x] `/focus`
+- [x] `/note`
+- [ ] Test every Batch 2 command on the test server, then the main one (test server done; main server not started)
+- [x] `/help`: a short guide to every command for the members (text is in `commands/help.py`)
 
 Later, based on use: Steam library commands (`/steam link`, `/library`, `/common`; needs a free Steam Web API key in `.env` and each member's Steam game details set to public), `/news` with the latest headlines from our feeds, voice-time stats, a starboard for `clips`.
 
@@ -196,11 +197,16 @@ discord-server/
 ├── db.py               # SQLite tables and connection
 ├── commands/
 │   ├── ping.py
+│   ├── help.py
 │   ├── play.py
 │   ├── random_game.py
 │   ├── remind.py
 │   ├── teams.py
-│   └── poll.py         # Batch 2 files are added here later
+│   ├── poll.py
+│   ├── backlog.py
+│   ├── tasks.py
+│   ├── focus.py
+│   └── note.py
 └── data/
     └── bot.db          # created on first run, never committed
 ```
@@ -263,6 +269,31 @@ tzdata
 - Options are separated by commas, 2 to 5 of them. One button per option.
 - One vote per person; pressing another button changes it. Shows counts and percentages.
 - Buttons keep working after the bot restarts.
+
+### `/backlog`
+
+- Games we want to try. `/backlog add`, `vote`, `list` and `remove`.
+- Adding a game counts as your vote. `vote` again takes the vote back. `list` shows the most voted first.
+- Only the person who added a game, or a moderator, can remove it.
+
+### `/tasks`
+
+- A to-do list for each project. `/tasks add project text`, `list`, `done task_id` and `remove task_id`.
+- `list` shows open tasks for all projects, or one project; `show_done` also shows finished ones.
+
+### `/focus`
+
+- `/focus start minutes goal` starts a focus timer (default 25 minutes) and pings you in the same channel when it ends.
+- `/focus stop` cancels it. One session per person. It survives a restart, like reminders.
+
+### `/note`
+
+- Shared notes and links. `/note add text tag`, `list`, `search` and `remove`.
+- Only the person who saved a note, or a moderator, can delete it.
+
+### Mentions
+
+The bot pings nobody by default, so a game or note named `@everyone` cannot ping the server. `/play` (the Gamers role) and `/remind` (the person) allow their own mentions.
 
 ## 8. Security rules
 
