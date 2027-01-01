@@ -66,6 +66,8 @@ Reads the TechCrunch and Ars Technica AI feeds and asks Claude Code (signed in w
 a Claude subscription, so it counts against that plan's usage limit) for the five
 main stories in Arabic. Claude gets no tools, and the links come from the feeds.
 ServerBot needs View Channel, Send Messages and Embed Links in `#ai-news`.
+The Windows task "Respawn HQ weekly AI news" runs `run-digest.bat` every Friday at 15:00
+(or at the next start if the PC was off). Output goes to `data/digest.log`.
 
 ## Back up the data
 

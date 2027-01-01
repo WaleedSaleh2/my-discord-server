@@ -153,8 +153,8 @@ See section 7 for how each command should behave.
 Weekly AI news summary (`ai_digest.py`, uses Claude Code with the owner's Pro subscription, no paid API):
 
 - [x] Write the script and post a summary on the test server
-- [ ] Owner approves how it looks
-- [ ] Post it on the main server and schedule it weekly on the PC
+- [x] Owner approves how it looks
+- [x] Post it on the main server and schedule it weekly on the PC (Windows task "Respawn HQ weekly AI news", Fridays 15:00, runs `run-digest.bat`)
 
 **Done when:** all commands work on the main server and reminders survive a restart.
 
