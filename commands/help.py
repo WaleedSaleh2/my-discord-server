@@ -49,9 +49,10 @@ GUIDE = (
         (("/play game:<name> time:<when>", "يرسل رسالة فيها اللعبة والوقت وأزرار الرد."),),
         ("/play game:Rocket League time:9pm",),
         (
-            "الأزرار: ✅ In و 🤔 Maybe و ❌ Out، وتقدر تغيّر ردّك بأي وقت.",
-            "الرسالة تنبّه كل من عنده دور Gamers.",
+            "ثلاثة أزرار للرد، وتقدر تغيّر ردّك بأي وقت:",
+            "✅ In · 🤔 Maybe · ❌ Out",
             "الأزرار تبقى شغّالة حتى بعد إعادة تشغيل البوت.",
+            "الرسالة تنبّه أصحاب الدور Gamers.",
         ),
     ),
     Entry(
@@ -91,7 +92,7 @@ GUIDE = (
         ),
         ("/teams", "/teams teams:3", "/teams names:Ali, Sara, Omar, Huda"),
         (
-            "بدون names لازم تكون داخل روم صوتي.",
+            "إذا ما كتبت الأسماء لازم تكون داخل روم صوتي.",
             "البوتات ما تدخل في التقسيم.",
         ),
     ),
@@ -116,7 +117,10 @@ GUIDE = (
             "/remind when:9pm text:match night",
         ),
         (
-            "صيغ الوقت: `30m` دقائق، `2h` ساعات، `1d` أيام، أو ساعة مثل `21:00` و`9pm`.",
+            "بعد نصف ساعة: `30m`",
+            "بعد ساعتين: `2h`",
+            "بعد يوم: `1d`",
+            "الساعة التاسعة مساءً: `9pm` أو `21:00`",
             "الوقت بتوقيت البحرين.",
             "إذا كان البوت طافي وقت التذكير، يوصلك أول ما يشتغل مع تنبيه أنه متأخر.",
         ),
@@ -137,7 +141,7 @@ GUIDE = (
     ),
     Entry(
         "project", "📁", "work",
-        "مشاريعنا، وكل مشروع مربوط بمستودع على GitHub.",
+        "مشاريعنا، وكل مشروع مربوط بمستودع في جيت هب.",
         (
             ("/project add name:<name> repo:<owner/name> description:<text>", "يسجّل مشروعًا (الوصف اختياري)."),
             ("/project list", "يعرض المشاريع وروابط مستودعاتها."),
@@ -146,14 +150,14 @@ GUIDE = (
         ("/project add name:Bot repo:WaleedSaleh2/my-discord-server",),
         (
             "يقبل أيضًا رابط المستودع الكامل.",
-            "حذف المشروع ما يمس مستودع GitHub.",
+            "حذف المشروع ما يمس المستودع في جيت هب.",
             "لازم يكون المستودع ضمن صلاحيات توكن البوت.",
             "الحذف لمن سجّل المشروع أو للمشرف فقط.",
         ),
     ),
     Entry(
         "issue", "🐛", "work",
-        "مهام المشروع على GitHub من دسكورد.",
+        "مهام المشروع في جيت هب من دسكورد.",
         (
             ("/issue create project:<name> title:<text> body:<text>", "ينشئ مهمة جديدة (التفاصيل اختيارية)."),
             ("/issue list project:<name>", "يعرض المهام المفتوحة."),
@@ -161,9 +165,9 @@ GUIDE = (
         ),
         ("/issue create project:Bot title:add polls", "/issue list project:Bot", "/issue close project:Bot number:3"),
         (
-            "المشروع لازم يكون مسجّل بأمر project أولًا.",
-            "المهمة تظهر في GitHub، وفي آخرها اسم من أنشأها من دسكورد.",
-            "تظهر الإشعارات في قناة github إذا فعّلنا أحداث Issues.",
+            "سجّل المشروع أولًا بالأمر `/project`.",
+            "المهمة تظهر في جيت هب، وفي آخرها اسم من أنشأها من دسكورد.",
+            "إشعاراتها تظهر في القناة المخصصة لجيت هب.",
         ),
     ),
     Entry(
@@ -178,7 +182,7 @@ GUIDE = (
         ("/tasks add project:Bot text:add reminders", "/tasks done task_id:1"),
         (
             "رقم المهمة يظهر بجانبها مثل #3.",
-            "لمهام الكود الحقيقية استخدم issue بدل هذا الأمر.",
+            "لمهام الكود الحقيقية استخدم الأمر `/issue`.",
         ),
     ),
     Entry(
@@ -274,16 +278,30 @@ class Help(commands.Cog):
         self.bot = bot
 
     @app_commands.command(name="help", description="Show all bot commands, or one command in detail")
-    @app_commands.describe(command="Pick a command to see it in detail")
+    @app_commands.describe(
+        command="Pick a command to see it in detail",
+        public="Moderators only: post the guide in this channel for everyone (then pin it)",
+    )
     @app_commands.choices(
         command=[app_commands.Choice(name=f"/{e.name}", value=e.name) for e in GUIDE]
     )
-    async def help(self, interaction: discord.Interaction, command: str | None = None):
+    @app_commands.guild_only()
+    async def help(
+        self,
+        interaction: discord.Interaction,
+        command: str | None = None,
+        public: bool = False,
+    ):
+        if public and not interaction.user.guild_permissions.manage_messages:
+            await interaction.response.send_message(
+                "Only a moderator can post the guide for everyone.", ephemeral=True
+            )
+            return
         if command and command in BY_NAME:
             embeds = [detail_embed(BY_NAME[command])]
         else:
             embeds = overview_embeds()
-        await interaction.response.send_message(embeds=embeds, ephemeral=True)
+        await interaction.response.send_message(embeds=embeds, ephemeral=not public)
 
 
 async def setup(bot):

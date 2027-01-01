@@ -120,7 +120,7 @@ Batch 1:
 - [x] `/remind`
 - [x] `/teams`
 - [x] `/poll`
-- [ ] Test every Batch 1 command on the test server, then the main one (test server done, including the restart test; main server not started)
+- [ ] Test every Batch 1 command on the test server, then the main one (test server done, including the restart test; commands synced to the main server, waiting for the owner's test there)
 
 Batch 2 (after Batch 1 is tested):
 
@@ -319,6 +319,7 @@ tzdata
 
 - `/help` shows every command grouped by category, one line each. Only the person who asked sees it.
 - `/help command:name` shows one command in full: each sub-command and field, examples and notes.
+- `/help public:True` (moderators only) posts the guide in the channel for everyone. Use it in `general`, then pin that message. Plain pasted text mixes Arabic and English badly, so the bot posts it.
 - Written in Arabic; syntax and examples stay in English on their own lines.
 
 ### Mentions
