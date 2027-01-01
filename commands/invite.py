@@ -39,6 +39,14 @@ def role_names(devs, gamers):
     return names
 
 
+def gone_invites(pending, live_codes, now):
+    """Pending invites that no longer exist on the server but have not expired."""
+    return [
+        row for row in pending
+        if row["code"] not in live_codes and now <= row["expires_at"] + EXPIRY_SLACK
+    ]
+
+
 def find_used_invite(pending, live_codes, now):
     """Pick the invite that was just used, or None when it is not certain.
 
@@ -47,10 +55,7 @@ def find_used_invite(pending, live_codes, now):
     An invite that is gone and has not expired was used (or deleted by hand).
     Exactly one such invite is needed: with none or several we do not guess.
     """
-    gone = [
-        row for row in pending
-        if row["code"] not in live_codes and now <= row["expires_at"] + EXPIRY_SLACK
-    ]
+    gone = gone_invites(pending, live_codes, now)
     return gone[0] if len(gone) == 1 else None
 
 
@@ -254,6 +259,13 @@ class Invite(commands.GroupCog, name="invite", description="One-use invites that
             if attempt == 0:
                 await asyncio.sleep(3)  # the invite can vanish a moment after the join
         if row is None:
+            # Close the invites that vanished, so they do not make every later
+            # join look uncertain too (for example one deleted by hand).
+            await self.bot.db.executemany(
+                "UPDATE invite_roles SET claimed_by = 0 WHERE code = ?",
+                [(r["code"],) for r in gone_invites(pending, live, int(time.time()))],
+            )
+            await self.bot.db.commit()
             await self._tell_owner(
                 guild,
                 f"**{member}** دخل وما قدرت أعرف أي دعوة استخدم (ربما دخل أكثر من واحد معًا). "
