@@ -54,8 +54,12 @@ def find_used_invite(pending, live_codes, now):
     return gone[0] if len(gone) == 1 else None
 
 
-def welcome_text(member, channels, devs):
-    """The welcome message. `channels` maps a name to a channel (or None)."""
+def welcome_embed(member, channels, devs):
+    """The welcome card. `channels` maps a name to a channel.
+
+    It is an embed, not plain text: Arabic and English mixed on one line come
+    out scrambled in Discord, so every command sits on its own line.
+    """
 
     def mention(name):
         channel = channels.get(name)
@@ -64,14 +68,35 @@ def welcome_text(member, channels, devs):
     muted = ["free-games", "game-updates"]
     if devs:
         muted += ["tech-news", "ai-news", "github"]
-    return (
-        f"👋 أهلًا {member.mention} في **Respawn HQ**!\n\n"
-        "📖 ابدأ بكتابة `/help` لتشوف كل أوامر البوت.\n"
-        f"🎮 للعب مع الربع استخدم `/play` في {mention('plans')}.\n"
-        "🔕 قنوات الأخبار سوّ لها كتم حتى ما تزعجك بالإشعارات:\n"
-        + " ".join(mention(n) for n in muted)
-        + "\n(كليك يمين على القناة ← Mute Channel)"
+
+    embed = discord.Embed(
+        title="🎮 أهلًا بك في Respawn HQ",
+        description=f"نورتنا يا **{member.display_name}**! هذي أول خطواتك:",
+        colour=discord.Colour.green(),
     )
+    embed.add_field(
+        name="📖 1) تعرّف على البوت",
+        value="اكتب هذا الأمر لتشوف كل الأوامر:\n`/help`",
+        inline=False,
+    )
+    embed.add_field(
+        name="🎮 2) العب مع الربع",
+        value=f"أعلن عن جلسة لعب في {mention('plans')} بهذا الأمر:\n`/play`",
+        inline=False,
+    )
+    embed.add_field(
+        name="🔕 3) اكتم قنوات الأخبار",
+        value=(
+            "هذي القنوات للأخبار فقط، وكتمها يريحك من الإشعارات:\n"
+            + "\n".join(f"• {mention(n)}" for n in muted)
+            + "\n\nكليك يمين على القناة، ثم اختر:\n`Mute Channel`"
+        ),
+        inline=False,
+    )
+    icon = member.guild.icon
+    if icon is not None:
+        embed.set_thumbnail(url=icon.url)
+    return embed
 
 
 @app_commands.default_permissions(manage_guild=True)
@@ -175,10 +200,11 @@ class Invite(commands.GroupCog, name="invite", description="One-use invites that
             await interaction.response.send_message("هذا الأمر للمشرف فقط.", ephemeral=True)
             return
         channels = {c.name: c for c in interaction.guild.text_channels}
-        text = welcome_text(interaction.user, channels, devs)
         # Only you see it, and nobody is pinged.
         await interaction.response.send_message(
-            f"معاينة رسالة الترحيب (ما تُرسل لأحد):\n\n{text}", ephemeral=True
+            "معاينة رسالة الترحيب (ما تُرسل لأحد):",
+            embed=welcome_embed(interaction.user, channels, devs),
+            ephemeral=True,
         )
 
     # ---- the join ----------------------------------------------------------
@@ -249,8 +275,10 @@ class Invite(commands.GroupCog, name="invite", description="One-use invites that
         general = discord.utils.get(guild.text_channels, name="general")
         if general is not None:
             channels = {c.name: c for c in guild.text_channels}
+            # The mention alone sits outside the card so the member gets a ping.
             await general.send(
-                welcome_text(member, channels, bool(row["devs"])),
+                member.mention,
+                embed=welcome_embed(member, channels, bool(row["devs"])),
                 allowed_mentions=discord.AllowedMentions(users=[member]),
             )
 
