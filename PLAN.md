@@ -140,6 +140,12 @@ Batch 3 (GitHub projects, needs a `GITHUB_TOKEN` in `.env`):
 - [x] Test every Batch 3 command on the test server, then the main one
 - [x] Turn on Issues and Pull requests in the GitHub webhook so they appear in `github`
 
+Batch 4 (invites that give roles; needs the Server Members intent and three bot permissions, see section 5):
+
+- [x] `/invite create` and `/invite list`, the roles on joining and the welcome in `general`
+- [ ] Turn on the Server Members intent and give ServerBot Manage Roles, Manage Server and Create Invite (by hand)
+- [ ] Test it on the main server with a real friend joining
+
 Later, based on use: Steam library commands (`/steam link`, `/library`, `/common`; needs a free Steam Web API key in `.env` and each member's Steam game details set to public), `/news` with the latest headlines from our feeds, voice-time stats, a starboard for `clips`.
 
 See section 7 for how each command should behave.
@@ -157,8 +163,7 @@ See section 7 for how each command should behave.
 
 - [x] Use View Server As Role to check what Crew, Devs and `@everyone` can see
 - [x] Confirm that Crew and Devs cannot post in read-only channels
-- [ ] Create an invite limited to 3 uses with an expiry
-- [ ] Give each friend the Crew role, plus Gamers if they want it, plus Devs for the three who work on projects
+- [ ] Make one single-use invite per friend with `/invite create` (Devs for the three who work on projects). The bot gives the roles and welcomes them when they join
 - [x] Remove Manage Roles and Manage Channels from the ServerBot role (put them back for a moment before re-running `setup_server.py`)
 - [x] Set a reminder to renew the GitHub token before it expires (`/remind when:80d`)
 - [ ] Back up `data/bot.db` now and then with `python backup_db.py` (copies go to `backups/`, not to Git)
@@ -186,12 +191,17 @@ Install with the scopes `bot` and `applications.commands`.
 | Mention Everyone | Mentioning the Gamers role from `/play` |
 | Connect, Speak, Stream | Setting these on voice channels |
 | Create Expressions, Create Events | Giving these two to the Crew role |
+| Create Invite | `/invite create` makes the single-use invites |
+| Manage Server | Reading the invite list, to tell which invite a new member used |
+| Manage Roles | Giving Crew, Gamers and Devs to a new member (the bot role must sit above them) |
+
+The bot also needs the **Server Members intent** (Developer Portal > Bot > Privileged Gateway Intents) to see who joins. With fewer than 100 servers this is a switch, with no review.
 
 A bot can only grant permissions that it has itself. If the script gets a "Missing Permissions" error, compare the permission it is setting with this list.
 
 Slash commands do not need the Message Content intent, so leave it off.
 
-After Phase 2, Manage Channels and Manage Roles can be removed until the layout changes again.
+After Phase 2, Manage Channels can be removed until the layout changes again. Manage Roles stays, because the bot gives roles to new members. The bot only ever gives Crew, Gamers and Devs (fixed in `commands/invite.py`), never any other role.
 
 ## 6. Project structure
 
@@ -221,7 +231,8 @@ discord-server/
 │   ├── focus.py
 │   ├── note.py
 │   ├── project.py
-│   └── issue.py
+│   ├── issue.py
+│   └── invite.py
 └── data/
     └── bot.db          # created on first run, never committed
 ```
@@ -318,6 +329,14 @@ tzdata
 - `/issue create project title body`, `/issue list project` and `/issue close project number`.
 - Works on the repository registered for the project. The issue text ends with a line saying who created it from Discord (the issue itself is made by the token owner's GitHub account).
 - Pull requests are left out of `list`.
+
+### `/invite` and the welcome
+
+- `/invite create for_whom devs gamers days` (needs Manage Server) makes a single-use invite to `general` that expires after 1 to 7 days (default 2). Crew is always given; Gamers (default yes) and Devs (default no) are optional. The link is shown only to the person who ran the command.
+- `/invite list` shows the invites nobody has used yet.
+- When a member joins, the bot checks which of its own invites has just disappeared from the server's invite list (a single-use invite is removed once used). If exactly one matches, it gives that member the roles and posts a welcome in `general`.
+- If none or several match (two friends joined together, or the invite was not made by `/invite create`), it gives no roles and sends the owner a private message. It never guesses.
+- Joins of bots are ignored.
 
 ### `/help`
 

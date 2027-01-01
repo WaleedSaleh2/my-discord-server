@@ -40,8 +40,12 @@ python bot.py --target main --yes    # main server
 
 The bot runs on this PC, so its commands stop when the PC is off.
 Commands: `/ping`, `/help`, `/play`, `/random`, `/remind`, `/teams`, `/poll`,
-`/backlog`, `/tasks`, `/focus`, `/note`, `/project`, `/issue`.
+`/backlog`, `/tasks`, `/focus`, `/note`, `/project`, `/issue`, `/invite`.
 Members can type `/help` in Discord for the guide. See section 7 of [PLAN.md](PLAN.md).
+
+`/invite` makes single-use invites that give roles when a friend joins. It needs the
+Server Members intent switched on in the Developer Portal (Bot > Privileged Gateway
+Intents), and the ServerBot role needs Manage Roles, Manage Server and Create Invite.
 
 `/project` and `/issue` need a `GITHUB_TOKEN` in `.env`: a fine-grained token limited
 to the repositories we use, with Issues set to read and write (see section 8 of PLAN.md).

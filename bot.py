@@ -36,6 +36,7 @@ EXTENSIONS = (
     "commands.note",
     "commands.project",
     "commands.issue",
+    "commands.invite",
 )
 
 # Under "discord." so bot.run() prints these lines with the library's own log output.
@@ -44,10 +45,14 @@ log = logging.getLogger("discord.serverbot")
 
 class ServerBot(commands.Bot):
     def __init__(self, guild_id, github_token=None):
-        # Slash commands only, so no Message Content intent is needed.
+        # Slash commands only, so no Message Content intent is needed. The Server
+        # Members intent (switched on in the developer portal) lets the bot see
+        # who joins, to give roles from /invite create invites.
+        intents = discord.Intents.default()
+        intents.members = True
         super().__init__(
             command_prefix=commands.when_mentioned,
-            intents=discord.Intents.default(),
+            intents=intents,
             help_command=None,
             # Nobody is pinged by default, so a game or note named "@everyone"
             # cannot ping the server. /play and /remind allow their own mentions.
@@ -112,6 +117,9 @@ def main():
         bot.run(token.strip().strip("\"'"))
     except discord.LoginFailure:
         sys.exit("Discord rejected the token. Check DISCORD_TOKEN in .env.")
+    except discord.PrivilegedIntentsRequired:
+        sys.exit("Turn on SERVER MEMBERS INTENT: Developer Portal > your app > Bot > "
+                 "Privileged Gateway Intents. Then run the bot again.")
 
 
 if __name__ == "__main__":

@@ -88,6 +88,18 @@ CREATE TABLE IF NOT EXISTS projects (
     PRIMARY KEY (guild_id, name)
 );
 
+-- One-use invites made by /invite create and the roles each stands for.
+CREATE TABLE IF NOT EXISTS invite_roles (
+    code TEXT PRIMARY KEY,
+    guild_id INTEGER NOT NULL,
+    label TEXT NOT NULL,              -- who it is for, only for the owner's memory
+    devs INTEGER NOT NULL,            -- 1 = also give Devs
+    gamers INTEGER NOT NULL,          -- 1 = also give Gamers
+    created_by INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,      -- unix seconds (UTC)
+    claimed_by INTEGER                -- the member who joined with it
+);
+
 CREATE TABLE IF NOT EXISTS notes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id INTEGER NOT NULL,
