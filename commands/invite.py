@@ -168,6 +168,19 @@ class Invite(commands.GroupCog, name="invite", description="One-use invites that
         ]
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
 
+    @app_commands.command(name="preview", description="Show the welcome message as a new member would see it")
+    @app_commands.describe(devs="Show the version for a member who also has the Devs role")
+    async def preview(self, interaction: discord.Interaction, devs: bool = False):
+        if not self._allowed(interaction):
+            await interaction.response.send_message("هذا الأمر للمشرف فقط.", ephemeral=True)
+            return
+        channels = {c.name: c for c in interaction.guild.text_channels}
+        text = welcome_text(interaction.user, channels, devs)
+        # Only you see it, and nobody is pinged.
+        await interaction.response.send_message(
+            f"معاينة رسالة الترحيب (ما تُرسل لأحد):\n\n{text}", ephemeral=True
+        )
+
     # ---- the join ----------------------------------------------------------
 
     @commands.Cog.listener()
