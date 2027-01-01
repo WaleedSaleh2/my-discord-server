@@ -26,11 +26,12 @@ This file is the project reference. Keep it in the root of the GitHub repository
 | HOME | `clips` | Text | Clips and highlights |
 | HOME | `plans` | Text | When and what we play; `/play` is used here |
 | GAMING | `game-chat` | Text | Game talk, settings, builds |
-| GAMING | `game-updates` | Text, read-only | Patch notes from PatchGoblin |
+| GAMING | `game-updates` | Text, read-only | Game news and patch notes from MonitoRSS |
 | GAMING | `free-games` | Text, read-only | Free game alerts from FreeStuff |
 | DEV AND WORK | `dev-chat` | Text | Code questions and tools |
 | DEV AND WORK | `projects` | Forum | One post per project |
 | DEV AND WORK | `tech-news` | Text, read-only | RSS feeds from MonitoRSS |
+| DEV AND WORK | `ai-news` | Text, read-only | AI news from MonitoRSS |
 | DEV AND WORK | `github` | Text, read-only | Repository activity by webhook |
 | DEV AND WORK | `work` | Text | Opportunities, files, ideas |
 | VOICE | `Gaming` | Voice | Playing |
@@ -87,13 +88,15 @@ Rules:
 
 ### Phase 3: Ready-made bots
 
-- [ ] FreeStuff posting to `free-games`
-- [ ] PatchGoblin posting to `game-updates`; follow a few games first
-- [ ] MonitoRSS posting to `tech-news`; start with 2 or 3 feeds
+- [x] FreeStuff posting to `free-games`
+- [x] MonitoRSS posting to `tech-news`; start with 2 or 3 feeds
+- [x] MonitoRSS posting to `game-updates`: one general gaming news feed (PC Gamer), because each of us plays a different game (PatchGoblin dropped: too new and small)
+- [x] Add `ai-news` to `config.py`, run `setup_server.py` on the test server, then the main server
+- [ ] MonitoRSS posting to `ai-news`: one AI feed, replacing The Verge because the free plan allows only 3 feeds
 - [ ] GitHub webhook posting to `github` (steps below)
 - [ ] Mute the update channels so they do not send notifications
 
-Review the permissions on each invite page before accepting. PatchGoblin is a small, new bot: if it is unreliable, replace it or use game RSS feeds in MonitoRSS.
+Review the permissions on each invite page before accepting, and give each ready-made bot the Bots role (channels are hidden from everyone else). We chose well-known bots only: PatchGoblin was dropped because it is new, run by one developer and in very few servers. Game news comes from RSS feeds in MonitoRSS instead (check a feed URL in the browser before adding it). The free MonitoRSS plan allows 3 feeds in total; we use Ars Technica, PC Gamer and one AI feed (The Verge was replaced). Steam has a news feed per game, but each of us plays a different game and Rocket League has no RSS feed, so per-game updates are a later idea for our own bot.
 
 GitHub webhook:
 
@@ -139,7 +142,7 @@ See section 7 for how each command should behave.
 - [ ] Ask the group which command they would really use next
 - [ ] Decide whether the bot needs 24/7 hosting
 
-Ideas for later: poll for tonight's game, shared game backlog, voice-time stats, project task list, game server status.
+Ideas for later: poll for tonight's game, shared game backlog, voice-time stats, project task list, game server status, per-game update tracking in our own bot (no feed limit), Steam sale alerts (FreeStuff covers only 100% off and free weekends; for ordinary discounts try IsThereAnyDeal alerts or a Steam deals RSS feed in MonitoRSS).
 
 ## 5. Bot permissions
 

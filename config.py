@@ -65,7 +65,7 @@ CATEGORIES = (
         (
             ChannelSpec("game-chat", "text", "Game talk, settings, builds"),
             ChannelSpec(
-                "game-updates", "text", "Patch notes from PatchGoblin",
+                "game-updates", "text", "Game news and patch notes from MonitoRSS",
                 read_only=True, bot_post=True,
             ),
             ChannelSpec(
@@ -81,6 +81,10 @@ CATEGORIES = (
             ChannelSpec("projects", "forum", "One post per project"),
             ChannelSpec(
                 "tech-news", "text", "RSS feeds from MonitoRSS",
+                read_only=True, bot_post=True,
+            ),
+            ChannelSpec(
+                "ai-news", "text", "AI news from MonitoRSS",
                 read_only=True, bot_post=True,
             ),
             # GitHub posts through a webhook, which needs no role.
