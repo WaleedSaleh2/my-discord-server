@@ -38,6 +38,17 @@ TOP = 5  # stories in the summary
 MODEL = "sonnet"
 # Makes Discord lay a line out right to left even when it starts with English.
 RLM = "\u200f"
+# The kind of each story: its icon and Arabic label.
+KINDS = {
+    "models": ("🧠", "نماذج"),
+    "tools": ("🛠️", "أدوات وبرمجة"),
+    "gaming": ("🎮", "ألعاب"),
+    "hardware": ("🖥️", "عتاد"),
+    "security": ("🔐", "أمن وحماية"),
+    "business": ("💼", "شركات"),
+    "policy": ("⚖️", "قوانين"),
+    "other": ("📌", "متفرقات"),
+}
 
 SYSTEM_PROMPT = (
     "You summarise AI news for a small group of Arabic-speaking friends. "
@@ -93,10 +104,18 @@ def summarise(items):
         for number, item in enumerate(items, 1)
     )
     prompt = (
-        f"Pick the {TOP} most important stories of the week, without duplicates. "
-        "For each give its number, a short Arabic headline and one or two Arabic "
-        "sentences. Keep product and company names in English. Format: "
-        '{"stories": [{"number": 1, "headline": "...", "summary": "..."}]}\n\n'
+        f"Pick up to {TOP} stories of the week for friends who program and play "
+        "games. Prefer new models, developer tools, gaming, hardware and security "
+        "over opinion pieces, predictions, politics and company gossip. No "
+        "duplicates. Write clear, natural Modern Standard Arabic and keep product "
+        "and company names in English. State only what the item says: do not add "
+        "causes, results or certainty, and keep words like 'reportedly'. For each "
+        "story give: number; kind (one of " + ", ".join(KINDS) + "); headline (at "
+        "most 8 words); summary (one or two short sentences); why (one short "
+        "sentence on why it matters to us). Also give overview: one sentence on "
+        "the week. Order by importance. Format: "
+        '{"overview": "...", "stories": [{"number": 1, "kind": "tools", '
+        '"headline": "...", "summary": "...", "why": "..."}]}\n\n'
         f"NEWS ITEMS:\n{news}"
     )
     # Claude needs none of our secrets, and an API key would bill the API
@@ -117,31 +136,47 @@ def summarise(items):
         sys.exit(f"Claude failed: {(result.stderr or result.stdout).strip()[:500]}")
     reply = result.stdout
     try:
-        stories = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])["stories"]
+        data = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
+        overview = str(data["overview"])
         picked = [
-            (str(s["headline"]), str(s["summary"]), items[int(s["number"]) - 1])
-            for s in stories[:TOP]
+            {
+                "kind": str(s["kind"]),
+                "headline": str(s["headline"]),
+                "summary": str(s["summary"]),
+                "why": str(s["why"]),
+                "item": items[int(s["number"]) - 1],
+            }
+            for s in data["stories"][:TOP]
             if 1 <= int(s["number"]) <= len(items)
         ]
     except (ValueError, KeyError, TypeError):
         sys.exit(f"Claude's reply was not in the expected format:\n{reply[:500]}")
     if not picked:
         sys.exit("Claude picked no stories.")
-    return picked
+    return overview, picked
 
 
-def build_embed(picked):
-    embed = discord.Embed(title="ملخص أخبار الذكاء الاصطناعي لهذا الأسبوع",
-                          colour=discord.Colour.blurple(),
-                          timestamp=datetime.now(timezone.utc))
-    for number, (headline, summary, item) in enumerate(picked, 1):
-        link = f"[{item['source']}]({item['link']})"
-        embed.add_field(
-            name=f"{RLM}{number}. {headline}"[:256],
-            value=f"{RLM}{summary[:700]}\n{link}"[:1024],
-            inline=False,
-        )
-    embed.set_footer(text="تلخيص Claude، وقد يخطئ. التفاصيل في الروابط")
+def build_embed(overview, picked):
+    now = datetime.now(timezone.utc)
+    start = now - timedelta(days=DAYS)
+    embed = discord.Embed(
+        title=f"{RLM}📰 نشرة الذكاء الاصطناعي الأسبوعية",
+        description=(f"{RLM}📅 من {start.day}/{start.month} إلى "
+                     f"{now.day}/{now.month}/{now.year}\n\n"
+                     f"> {RLM}{overview[:500]}\n\u200b"),
+        colour=discord.Colour.from_rgb(79, 70, 229),
+    )
+    for number, story in enumerate(picked, 1):
+        icon, label = KINDS.get(story["kind"], KINDS["other"])
+        item = story["item"]
+        value = (f"{RLM}{story['summary'][:500]}\n"
+                 f"{RLM}💡 **ليش يهمنا:** {story['why'][:250]}\n"
+                 f"{RLM}🔗 [اقرأ في {item['source']}]({item['link']})  •  {label}")
+        if number < len(picked):
+            value += "\n\u200b"  # blank line between stories
+        embed.add_field(name=f"{RLM}{icon}  {story['headline']}"[:256],
+                        value=value[:1024], inline=False)
+    embed.set_footer(text=f"{RLM}تلخيص Claude وقد يخطئ، التفاصيل في الروابط")
     return embed
 
 
@@ -185,10 +220,11 @@ def main():
     if not items:
         sys.exit("No news found in the feeds.")
     print(f"{len(items)} headlines from the last {DAYS} days")
-    embed = build_embed(summarise(items))
+    embed = build_embed(*summarise(items))
 
     if args.dry_run:
         print(embed.title)
+        print(embed.description)
         for field in embed.fields:
             print(f"\n{field.name}\n{field.value}")
         return
