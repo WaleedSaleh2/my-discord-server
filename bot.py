@@ -11,6 +11,7 @@ appear there at once. Stop the bot with Ctrl+C.
 import argparse
 import logging
 import os
+import socket
 import sys
 
 import discord
@@ -90,6 +91,25 @@ class ServerBot(commands.Bot):
             await self.db.close()
 
 
+LOCK_PORTS = {"test": 47611, "main": 47612}
+
+
+def lock_single_instance(target):
+    """Stop a second copy from starting for the same server.
+
+    Two copies would both answer every command and both welcome a new member.
+    The lock is a local port that only one program can hold; it is released
+    automatically when the bot stops or crashes. Keep the returned socket alive.
+    """
+    lock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        lock.bind(("127.0.0.1", LOCK_PORTS[target]))
+    except OSError:
+        sys.exit(f"The bot is already running for the {target} server. "
+                 "Close the other window first.")
+    return lock
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run the Discord bot.")
     parser.add_argument("--target", choices=("test", "main"), default="test",
@@ -111,6 +131,7 @@ def main():
     if not guild_id or not guild_id.strip().isdigit():
         sys.exit(f"{guild_var} is empty or not a number. Put it in .env.")
 
+    lock = lock_single_instance(args.target)  # noqa: F841 (must stay referenced)
     bot = ServerBot(int(guild_id), os.getenv("GITHUB_TOKEN"))
     try:
         # Strip spaces and quotes that are easy to paste by mistake.

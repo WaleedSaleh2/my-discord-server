@@ -174,7 +174,7 @@ See section 7 for how each command should behave.
 
 - [ ] After two weeks, remove channels nobody uses
 - [ ] Ask the group which command they would really use next
-- [ ] Decide whether the bot needs 24/7 hosting
+- [ ] Decide whether the bot needs 24/7 hosting (until then `start-bot.bat` runs at Windows sign-in, see README)
 
 Ideas for later: poll for tonight's game, shared game backlog, voice-time stats, project task list, game server status, per-game update tracking in our own bot (no feed limit), Steam sale alerts (FreeStuff covers only 100% off and free weekends; for ordinary discounts try IsThereAnyDeal alerts or a Steam deals RSS feed in MonitoRSS).
 

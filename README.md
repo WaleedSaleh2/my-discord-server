@@ -39,6 +39,10 @@ python bot.py --target main --yes    # main server
 ```
 
 The bot runs on this PC, so its commands stop when the PC is off.
+Double-click `start-bot.bat` to run it for the main server (it restarts itself 30 seconds
+after a crash; close its window to stop it). A shortcut to it in the Windows Startup folder
+(`shell:startup`, named "Respawn HQ bot") starts it at sign-in; delete the shortcut to turn
+that off. A second copy refuses to start.
 Commands: `/ping`, `/help`, `/play`, `/random`, `/remind`, `/teams`, `/poll`,
 `/backlog`, `/tasks`, `/focus`, `/note`, `/project`, `/issue`, `/invite`.
 Members can type `/help` in Discord for the guide. See section 7 of [PLAN.md](PLAN.md).
