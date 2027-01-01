@@ -3,3 +3,6 @@
 __pycache__/
 data/
 backups/
+
+# Friends photos and recordings, never uploaded
+my-media/
