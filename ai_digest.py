@@ -94,14 +94,19 @@ async def fetch_items():
     return items[:MAX_ITEMS]
 
 
+def match_key(title):
+    """Letters and digits only, so a changed quote mark does not break a match."""
+    return re.sub(r"\W+", "", title).lower()
+
+
 def summarise(items):
-    """Ask Claude for the top stories. It returns item numbers, never links."""
+    """Ask Claude for the top stories. It names each story by its title, never its link."""
     claude = shutil.which("claude")
     if claude is None:
         sys.exit("Claude Code was not found. Install it, or check that `claude` is on PATH.")
     news = "\n".join(
-        f"{number}. [{item['source']}] {item['title']} | {item['about']}"
-        for number, item in enumerate(items, 1)
+        f"- [{item['source']}] TITLE: {item['title']} | {item['about']}"
+        for item in items
     )
     prompt = (
         f"Pick up to {TOP} stories of the week for friends who program and play "
@@ -110,11 +115,11 @@ def summarise(items):
         "duplicates. Write clear, natural Modern Standard Arabic and keep product "
         "and company names in English. State only what the item says: do not add "
         "causes, results or certainty, and keep words like 'reportedly'. For each "
-        "story give: number; kind (one of " + ", ".join(KINDS) + "); headline (at "
+        "story give: title (the English title of that item, copied exactly); kind (one of " + ", ".join(KINDS) + "); headline (at "
         "most 8 words); summary (one or two short sentences); why (one short "
         "sentence on why it matters to us). Also give overview: one sentence on "
         "the week. Order by importance. Format: "
-        '{"overview": "...", "stories": [{"number": 1, "kind": "tools", '
+        '{"overview": "...", "stories": [{"title": "...", "kind": "tools", '
         '"headline": "...", "summary": "...", "why": "..."}]}\n\n'
         f"NEWS ITEMS:\n{news}"
     )
@@ -138,17 +143,20 @@ def summarise(items):
     try:
         data = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
         overview = str(data["overview"])
-        picked = [
-            {
+        # The title decides which link a card gets, so it must match an item.
+        by_title = {match_key(item["title"]): item for item in items}
+        picked = []
+        for s in data["stories"][:TOP]:
+            item = by_title.pop(match_key(str(s["title"])), None)
+            if item is None:
+                sys.exit(f"Claude named a story that is not in the feeds: {s['title']}")
+            picked.append({
                 "kind": str(s["kind"]),
                 "headline": str(s["headline"]),
                 "summary": str(s["summary"]),
                 "why": str(s["why"]),
-                "item": items[int(s["number"]) - 1],
-            }
-            for s in data["stories"][:TOP]
-            if 1 <= int(s["number"]) <= len(items)
-        ]
+                "item": item,
+            })
     except (ValueError, KeyError, TypeError):
         sys.exit(f"Claude's reply was not in the expected format:\n{reply[:500]}")
     if not picked:
