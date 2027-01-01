@@ -143,7 +143,7 @@ Batch 3 (GitHub projects, needs a `GITHUB_TOKEN` in `.env`):
 Batch 4 (invites that give roles; needs the Server Members intent and three bot permissions, see section 5):
 
 - [x] `/invite create` and `/invite list`, the roles on joining and the welcome in `general`
-- [ ] Turn on the Server Members intent and give ServerBot Manage Roles, Manage Server and Create Invite (by hand)
+- [x] Turn on the Server Members intent and give ServerBot Manage Roles, Manage Server and Create Invite (by hand)
 - [ ] Test it on the main server with a real friend joining
 
 Later, based on use: Steam library commands (`/steam link`, `/library`, `/common`; needs a free Steam Web API key in `.env` and each member's Steam game details set to public), `/news` with the latest headlines from our feeds, voice-time stats, a starboard for `clips`.
