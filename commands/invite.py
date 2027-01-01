@@ -67,7 +67,7 @@ def welcome_text(member, channels, devs):
     return (
         f"👋 أهلًا {member.mention} في **Respawn HQ**!\n\n"
         "📖 ابدأ بكتابة `/help` لتشوف كل أوامر البوت.\n"
-        f"🎮 للعب مع الشلة استخدم `/play` في {mention('plans')}.\n"
+        f"🎮 للعب مع الربع استخدم `/play` في {mention('plans')}.\n"
         "🔕 قنوات الأخبار سوّ لها كتم حتى ما تزعجك بالإشعارات:\n"
         + " ".join(mention(n) for n in muted)
         + "\n(كليك يمين على القناة ← Mute Channel)"
