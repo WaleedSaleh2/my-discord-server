@@ -156,7 +156,7 @@ See section 7 for how each command should behave.
 
 - [x] Server icon and name (Respawn HQ, icon in `assets/server-icon.png`)
 - [ ] Custom emojis, stickers and soundboard sounds
-- [ ] A repeating event for game night
+- ~~A repeating event for game night~~ Dropped: we only play together now and then, so `/play` is enough
 - [x] A short pinned message in `general` explaining the channels and commands (posted with `/help public:True`)
 
 ### Phase 6: Checks and invites
