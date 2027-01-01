@@ -156,7 +156,7 @@ See section 7 for how each command should behave.
 ### Phase 6: Checks and invites
 
 - [x] Use View Server As Role to check what Crew, Devs and `@everyone` can see
-- [ ] Confirm that Crew cannot post in read-only channels
+- [x] Confirm that Crew and Devs cannot post in read-only channels
 - [ ] Create an invite limited to 3 uses with an expiry
 - [ ] Give each friend the Crew role, plus Gamers if they want it, plus Devs for the three who work on projects
 - [ ] Remove Manage Roles and Manage Channels from the ServerBot role (put them back for a moment before re-running `setup_server.py`)
