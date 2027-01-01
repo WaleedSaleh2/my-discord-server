@@ -29,8 +29,8 @@ MEDALS = ("🥇", "🥈", "🥉")
 
 def hours(minutes):
     if minutes < 60:
-        return f"{minutes} د"
-    return f"{minutes / 60:.1f} س".replace(".0 ", " ")
+        return f"{minutes}m"
+    return f"{minutes / 60:.1f}h".replace(".0h", "h")
 
 
 def week_minutes(games, baseline):

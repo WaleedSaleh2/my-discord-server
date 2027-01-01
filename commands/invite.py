@@ -85,7 +85,15 @@ def welcome_embed(member, channels, devs):
         inline=False,
     )
     embed.add_field(
-        name="🔕 3) اكتم قنوات الأخبار",
+        name="🔗 3) اربط حسابك في ستيم",
+        value=(
+            "عشان تدخل ألعابك معنا، اكتب هذا الأمر والصق رابط ملفك:\n`/steam link`"
+            "\n\nقبلها، من إعدادات الخصوصية في ستيم، خلِّ هذا Public:\n`Game details`"
+        ),
+        inline=False,
+    )
+    embed.add_field(
+        name="🔕 4) اكتم قنوات الأخبار",
         value=(
             "هذي القنوات للأخبار فقط، وكتمها يريحك من الإشعارات:\n"
             + "\n".join(f"• {mention(n)}" for n in muted)
